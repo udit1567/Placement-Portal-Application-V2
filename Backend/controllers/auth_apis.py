@@ -11,36 +11,45 @@ import os
 
 class LoginApi(Resource):
     def post(self):
-        
-        login_credentials = request.get_json()
-        if not login_credentials:
-            return make_response(jsonify({'error': 'Invalid input'}), 400)
-        
-        email = login_credentials.get('email', None)
-        password = login_credentials.get('password', None)
+        data = request.get_json()
+
+        if not data:
+            return make_response(
+                jsonify({"error": "Invalid input"}),
+                400
+            )
+
+        email = data.get("email")
+        password = data.get("password")
 
         if not email or not password:
-            return make_response(jsonify({'error': 'Email and password are required'}), 400)
-        
+            return make_response(
+                jsonify({"error": "Email and password are required"}),
+                400
+            )
 
         user = user_datastore.find_user(email=email)
 
-        if not user or not utils.verify_password(password, user.password):
-            return make_response(jsonify({'error': 'Invalid email or password'}), 401)
-        
-        auth_token = user.get_auth_token()
+        if user is None or not utils.verify_password(password, user.password):
+            return make_response(
+                jsonify({"error": "Invalid email or password"}),
+                401
+            )
+
         utils.login_user(user)
+        auth_token = user.get_auth_token()
 
-        respone = {
-            'message': 'Login successful',
-            'user': {
-                'email': user.email,
-                'role': [role.name for role in user.roles],
-                'auth_token': auth_token
-            },
-        }
-
-        return make_response(jsonify(respone), 200)
+        return make_response(
+            jsonify({
+                "message": "Login successful",
+                "user": {
+                    "email": user.email,
+                    "role": [role.name for role in user.roles],
+                    "auth_token": auth_token,
+                },
+            }),
+            200,
+        )
         
 
 class LogoutApi(Resource):
@@ -53,9 +62,10 @@ class LogoutApi(Resource):
 
 class StudentRegisterApi(Resource):
     def post(self):
+        form = request.form
 
-        email = request.form.get("email")
-        password = request.form.get("password")
+        email = form.get("email")
+        password = form.get("password")
 
         if not email or not password:
             return {"error": "Email and password are required"}, 400
@@ -68,32 +78,22 @@ class StudentRegisterApi(Resource):
         user = user_datastore.create_user(
             email=email,
             password=utils.hash_password(password),
-            roles=[role]
+            roles=[role],
         )
 
         db.session.flush()
 
-        # Resume upload
         resume = request.files.get("resume")
-        resume_path = None
-
-        if resume:
-            filename = secure_filename(resume.filename)
-
-            upload_folder = os.path.join("uploads", "resumes")
-            os.makedirs(upload_folder, exist_ok=True)
-
-            resume_path = os.path.join(upload_folder, filename)
-            resume.save(resume_path)
+        resume_path = self._save_resume(resume) if resume else None
 
         student = Student(
             user_id=user.id,
-            full_name=request.form.get("full_name"),
-            branch=request.form.get("branch"),
-            cgpa=float(request.form.get("cgpa")),
-            graduation_year=int(request.form.get("graduation_year")),
-            phone=request.form.get("phone"),
-            resume_url=resume_path      # add this column if needed
+            full_name=form.get("full_name"),
+            branch=form.get("branch"),
+            cgpa=float(form.get("cgpa")),
+            graduation_year=int(form.get("graduation_year")),
+            phone=form.get("phone"),
+            resume_url=resume_path,
         )
 
         db.session.add(student)
@@ -101,15 +101,33 @@ class StudentRegisterApi(Resource):
 
         return {
             "message": "Student registered successfully",
-            "resume_uploaded": bool(resume)
+            "resume_uploaded": resume is not None,
         }, 201
+
+    @staticmethod
+    def _save_resume(resume):
+        filename = secure_filename(resume.filename)
+
+        upload_folder = os.path.join("uploads", "resumes")
+        os.makedirs(upload_folder, exist_ok=True)
+
+        file_path = os.path.join(upload_folder, filename)
+        resume.save(file_path)
+
+        return file_path
     
 class CompanyRegisterApi(Resource):
     def post(self):
         data = request.get_json()
 
+        if not data:
+            return {"error": "Invalid input"}, 400
+
         email = data.get("email")
         password = data.get("password")
+
+        if not email or not password:
+            return {"error": "Email and password are required"}, 400
 
         if user_datastore.find_user(email=email):
             return {"error": "Email already exists"}, 400
@@ -119,16 +137,16 @@ class CompanyRegisterApi(Resource):
         user = user_datastore.create_user(
             email=email,
             password=utils.hash_password(password),
-            roles=[role]
+            roles=[role],
         )
 
         db.session.flush()
 
         company = Company(
             user_id=user.id,
-            name=data["companyName"],
+            name=data.get("companyName"),
             website=data.get("website"),
-            description=data.get("description")
+            description=data.get("description"),
         )
 
         db.session.add(company)

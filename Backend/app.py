@@ -56,13 +56,14 @@ api.add_resource(LogoutApi, '/logout')
 api.add_resource(StudentRegisterApi, '/students/register')
 api.add_resource(CompanyRegisterApi, '/companies/register')
 
-from controllers.admin_apis import GetCompanyListApi, ApproveCompanyApi, RejectCompanyApi, GetPendingCompanyListApi
+from controllers.admin_apis import GetCompanyListApi
 api.add_resource(GetCompanyListApi, '/companies')
-api.add_resource(ApproveCompanyApi, '/companies/<int:company_id>')
 
-from controllers.student_apis import get_company_list, company_drive_list
-api.add_resource(get_company_list, '/student/companies')
-api.add_resource(company_drive_list, '/student/companies/<int:company_id>/drives')
+from controllers.student_apis import StudentProfileApi
+api.add_resource(StudentProfileApi, '/student/profile')
+
+# api.add_resource(get_company_list, '/student/companies')
+# api.add_resource(company_drive_list, '/student/companies/<int:company_id>/drives')
 
 if __name__ == '__main__':
     app.run(debug=True)

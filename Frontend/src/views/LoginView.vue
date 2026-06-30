@@ -1,60 +1,3 @@
-<template>
-  <div class="auth-page">
-    <div class="card auth-card">
-      <h2 class="auth-title">Login</h2>
-
-      <form @submit.prevent="login">
-
-        <div class="form-group">
-          <label for="email">Email Address</label>
-
-          <input
-            id="email"
-            type="email"
-            placeholder="Enter email"
-            v-model="email"
-          />
-        </div>
-
-        <div class="form-group">
-          <label for="password">Password</label>
-
-          <input
-            id="password"
-            type="password"
-            placeholder="Enter password"
-            v-model="password"
-            @input="validatePassword"
-          />
-
-          <p
-            v-if="passwordError"
-            class="error-text"
-          >
-            {{ passwordError }}
-          </p>
-        </div>
-
-        <button
-          type="submit"
-          class="btn btn-primary"
-          :disabled="loading"
-        >
-          {{ loading ? 'Logging In...' : 'Login' }}
-        </button>
-
-        <p class="auth-footer">
-          Don't have an account?
-          <RouterLink to="/register" class="link">
-            Register here
-          </RouterLink>
-        </p>
-
-      </form>
-    </div>
-  </div>
-</template>
-
 <script setup>
 import { ref } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -139,12 +82,71 @@ async function login() {
 
   } catch (error) {
     console.error(error)
-    alert('Server error. Please try again.')
+    alert(error.message || "Login failed. Please check your credentials.")
   } finally {
     loading.value = false
   }
 }
 </script>
+
+<template>
+  <div class="auth-page">
+    <div class="card auth-card">
+      <h2 class="auth-title">Login</h2>
+
+      <form @submit.prevent="login">
+
+        <div class="form-group">
+          <label for="email">Email Address</label>
+
+          <input
+            id="email"
+            type="email"
+            placeholder="Enter email"
+            v-model="email"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+
+          <input
+            id="password"
+            type="password"
+            placeholder="Enter password"
+            v-model="password"
+            @input="validatePassword"
+          />
+
+          <p
+            v-if="passwordError"
+            class="error-text"
+          >
+            {{ passwordError }}
+          </p>
+        </div>
+
+        <button
+          type="submit"
+          class="btn btn-primary"
+          :disabled="loading"
+        >
+          {{ loading ? 'Logging In...' : 'Login' }}
+        </button>
+
+        <p class="auth-footer">
+          Don't have an account?
+          <RouterLink to="/register" class="link">
+            Register here
+          </RouterLink>
+        </p>
+
+      </form>
+    </div>
+  </div>
+</template>
+
+
 
 <style scoped>
 .auth-page {

@@ -1,41 +1,61 @@
-<script setup>
-import { RouterLink } from 'vue-router';
-
-async function logout() {
-  const response = await fetch('http://127.0.0.1:5000/api/logout', {
-    method: 'POST',
-    headers: {
-      Authorization: `${localStorage.getItem('token')}`
-    }
-  });
-
-  if (!response.ok) {
-    alert('Logout failed');
-    return;
-  }
-
-  localStorage.removeItem('token');
-  alert('Logged out successfully!');
-}
-</script>
-
 <template>
-  <nav class="navbar">
-    <RouterLink to="/" class="logo">
-      Placement Portal
-    </RouterLink>
+  <nav class="navbar px-4">
+    <div class="d-flex align-items-center">
+      <button v-if="isDashboardRoute" @click="toggleSidebar" class="btn btn-link text-dark p-0 me-3 hamburger-btn">
+        <i class="bi bi-list fs-3"></i>
+      </button>
+      <RouterLink to="/" class="logo">
+        Placement Portal
+      </RouterLink>
+    </div>
 
     <div class="nav-links">
-      <RouterLink to="/login" class="nav-link">
+      <RouterLink v-if="!hasToken" to="/login" class="nav-link">
         Login
       </RouterLink>
 
-      <button class="nav-link logout-btn" @click="logout">
+      <button v-if="hasToken" class="nav-link logout-btn" @click="logout">
         Logout
       </button>
     </div>
   </nav>
 </template>
+
+<script setup>
+import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { computed } from 'vue'
+import { isSidebarCollapsed } from '@/services/uiState'
+
+const router = useRouter()
+
+const hasToken = computed(() => {
+  return !!localStorage.getItem("token")
+})
+
+const isDashboardRoute = computed(() => {
+  return !!router.currentRoute.value.meta.isDashboard
+})
+
+function toggleSidebar() {
+  isSidebarCollapsed.value = !isSidebarCollapsed.value
+}
+
+async function logout() {
+  const token = localStorage.getItem("token")
+  const response = await fetch('http://127.0.0.1:5000/api/logout', {
+    method: 'POST',
+    headers: {
+      Authorization: `${token}`
+    }
+  });
+
+  localStorage.removeItem('token');
+  localStorage.removeItem('role');
+  localStorage.removeItem('email');
+  alert('Logged out successfully!');
+  router.push('/login')
+}
+</script>
 
 <style scoped>
 .navbar {
@@ -79,5 +99,18 @@ async function logout() {
   background: none;
   padding: 0;
   font-size: inherit;
+}
+
+.hamburger-btn {
+  border: none;
+  background: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hamburger-btn:hover {
+  opacity: 0.7;
 }
 </style>

@@ -24,19 +24,22 @@ const router = createRouter({
     {
       path: '/admin',
       name: 'AdminDashboard',
-      component: () => import('../views/Admin/AdminDashboard.vue')
+      component: () => import('../views/Admin/AdminDashboard.vue'),
+      meta: { role: 'admin', isDashboard: true }
     },
 
     {
       path: '/company',
       name: 'CompanyDashboard',
-      component: () => import('../views/Company/CompanyDashboard.vue')
+      component: () => import('../views/Company/CompanyDashboard.vue'),
+      meta: { role: 'company', isDashboard: true }
     },
 
     {
       path: '/student',
       name: 'StudentDashboard',
-      component: () => import('../views/Student/StudentDashboard.vue')
+      component: () => import('../views/Student/StudentDashboard.vue'),
+      meta: { role: 'student', isDashboard: true }
     }
   ]
 

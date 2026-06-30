@@ -1,16 +1,34 @@
 <script setup>
-import Navbar from './components/Navbar.vue';
-import { RouterView } from 'vue-router';
+import { computed, onMounted } from 'vue'
+import { useRouter, RouterView } from 'vue-router'
+import Navbar from './components/Navbar.vue'
+import Sidebar from './components/Sidebar.vue'
+import { isSidebarCollapsed } from './services/uiState'
+
+const router = useRouter()
+
+const isDashboardRoute = computed(() => {
+  return !!router.currentRoute.value.meta.isDashboard
+})
+
+onMounted(() => {
+  if (typeof window !== 'undefined') {
+    isSidebarCollapsed.value = window.innerWidth <= 768
+  }
+})
 </script>
 
 <template>
   <div class="app-layout">
     <Navbar />
-    <main class="main-content">
-      <RouterView />
-    </main>
+    <div class="app-body">
+      <Sidebar v-if="isDashboardRoute" />
+      <main class="main-content" :class="{ 'has-sidebar': isDashboardRoute, 'sidebar-collapsed': isSidebarCollapsed }">
+        <RouterView />
+      </main>
+    </div>
 
-    <footer class="footer">
+    <footer class="footer" v-if="!isDashboardRoute">
       <div class="links">
         <a>Browse Jobs</a> |
         <a>Companies</a> |
@@ -28,6 +46,12 @@ import { RouterView } from 'vue-router';
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+}
+
+.app-body {
+  display: flex;
+  flex: 1;
+  position: relative;
 }
 
 .main-content {
