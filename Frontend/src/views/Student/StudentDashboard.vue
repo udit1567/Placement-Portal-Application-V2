@@ -90,7 +90,7 @@
               <p class="text-secondary">{{ selectedCompany.description }}</p>
               <h6 class="mt-4 fw-bold">Available Drives</h6>
               <div v-for="drive in companyDrives" :key="drive.id" class="company-row">
-                <span>{{ drive.name }}</span>
+                <span>{{ drive.job_title }}</span>
                 <button class="btn btn-primary btn-sm" @click="selectDrive(drive)">Details</button>
               </div>
               <div v-if="companyDrives.length === 0" class="text-muted">No active drives for this company.</div>
@@ -99,7 +99,7 @@
 
           <div v-if="selectedDrive" class="card shadow-sm border-0 bg-white">
             <div class="card-header bg-transparent border-bottom py-3">
-              <strong class="text-dark">{{ selectedDrive.name }}</strong>
+              <strong class="text-dark">{{ selectedDrive.job_title }}</strong>
             </div>
             <div class="card-body">
               <p><b>Role:</b> {{ selectedDrive.job }}</p>
@@ -189,10 +189,10 @@
             <tbody>
               <tr v-for="drive in filteredDrives" :key="drive.id">
                 <td><strong>{{ drive.company }}</strong></td>
-                <td>{{ drive.name }}</td>
+                <td>{{ drive.job_title }}</td>
                 <td>{{ drive.location }}</td>
-                <td>{{ drive.salary }}</td>
-                <td>{{ drive.cgpaCriteria }}</td>
+                <td>{{ drive.package }}</td>
+                <td>{{ drive.min_cgpa }}</td>
                 <td>
                   <span :class="badgeClass(drive.status)">{{ drive.status }}</span>
                 </td>
@@ -203,6 +203,7 @@
               <tr v-if="filteredDrives.length === 0">
                 <td colspan="7" class="text-center py-4 text-muted">No active or upcoming placement drives found.</td>
               </tr>
+
             </tbody>
           </table>
         </div>
@@ -211,16 +212,19 @@
           <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-0">
               <div class="modal-header bg-light border-0">
-                <h5 class="modal-title fw-bold">{{ selectedDriveDetails.name }} - {{ selectedDriveDetails.company }}
+                <h5 class="modal-title fw-bold">{{ selectedDriveDetails.company }}
                 </h5>
                 <button type="button" class="btn-close" @click="selectedDriveDetails = null"></button>
               </div>
               <div class="modal-body p-4">
-                <p><b>Role:</b> {{ selectedDriveDetails.job }}</p>
+                <p><b>Role:</b> {{ selectedDriveDetails.job_title }}</p>
                 <p><b>Location:</b> {{ selectedDriveDetails.location }}</p>
-                <p><b>Salary:</b> {{ selectedDriveDetails.salary }}</p>
-                <p><b>Minimum CGPA Required:</b> {{ selectedDriveDetails.cgpaCriteria }}</p>
-                <p><b>Eligible Branches:</b> {{ selectedDriveDetails.branchCriteria }}</p>
+                <p><b>Salary:</b> {{ selectedDriveDetails.package }}</p>
+                <p><b>Minimum CGPA Required:</b> {{ selectedDriveDetails.min_cgpa }}</p>
+                <p>
+                  <b>Eligible Branches:</b>
+                  {{ selectedDriveDetails.eligible_branches.join(", ") }}
+                </p>
                 <p class="text-secondary">{{ selectedDriveDetails.description }}</p>
               </div>
               <div class="modal-footer border-0 bg-light">
@@ -229,7 +233,7 @@
                   :disabled="hasApplied(selectedDriveDetails.id) || !isEligible(selectedDriveDetails)"
                   @click="submitApplication(selectedDriveDetails.id)">
                   {{ hasApplied(selectedDriveDetails.id) ? 'Applied' : isEligible(selectedDriveDetails) ? 'Apply Now' :
-                  'Not Eligible' }}
+                    'Not Eligible' }}
                 </button>
               </div>
             </div>
@@ -357,13 +361,7 @@ async function loadData() {
       }
     }
 
-    const companiesRes = await fetch("http://127.0.0.1:5000/api/student/companies", {
-      headers: { "Authorization": token }
-    })
-    if (companiesRes.ok) {
-      const data = await companiesRes.json()
-      approvedCompanies.value = data.companies || []
-    }
+
 
     const appsRes = await fetch("http://127.0.0.1:5000/api/student/applications", {
       headers: { "Authorization": token }
@@ -379,10 +377,12 @@ async function loadData() {
 async function loadDrives() {
   try {
     const drivesRes = await fetch("http://127.0.0.1:5000/api/student/drives", {
-      headers: { "Authorization": token }
+      headers: { Authorization: token }
     })
+
     if (drivesRes.ok) {
-      drivesList.value = await drivesRes.json()
+      const data = await drivesRes.json()
+      drivesList.value = data.drives || []
     }
   } catch (err) {
     console.error(err)
@@ -419,7 +419,13 @@ function viewDriveDetails(drive) {
 }
 
 function isEligible(drive) {
-  return studentProfile.value.cgpa >= drive.cgpaCriteria
+  const cgpaEligible = studentProfile.value.cgpa >= drive.min_cgpa
+
+  const branchEligible = drive.eligible_branches.includes(
+    studentProfile.value.branch
+  )
+
+  return cgpaEligible && branchEligible
 }
 
 function hasApplied(driveId) {

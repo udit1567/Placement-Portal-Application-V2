@@ -99,3 +99,31 @@ class StudentProfileApi(Resource):
                 "resumeName": student.resume_url
             }
         }), 200)
+    
+
+class ActivePlacementDrivesApi(Resource):
+
+    @auth_token_required
+    @roles_required("student")
+    def get(self):
+
+        drives = PlacementDrive.query.filter_by(status="Active").all()
+
+        return make_response(jsonify({
+            "drives": [
+                {
+                    "id": drive.id,
+                    "company": drive.company.name,
+                    "job_title": drive.job_title,
+                    "job_description": drive.job_description,
+                    "eligible_branches": drive.eligible_branches.split(","),
+                    "min_cgpa": drive.min_cgpa,
+                    "package": drive.package,
+                    "location": drive.location,
+                    "deadline": drive.deadline.isoformat(),
+                    "status": drive.status,
+                    "created_at": drive.created_at.isoformat()
+                }
+                for drive in drives
+            ]
+        }), 200)

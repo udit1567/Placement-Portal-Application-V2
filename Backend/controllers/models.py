@@ -49,6 +49,8 @@ class Company(db.Model):
 
     name = db.Column(db.String(255), nullable=False)
     website = db.Column(db.String(255))
+    phone = db.Column(db.String(20))
+    industry = db.Column(db.String(100))
     description = db.Column(db.Text)
     approved = db.Column(db.Boolean, default=False)
 
@@ -58,19 +60,33 @@ class Company(db.Model):
     user = db.relationship('User', backref=db.backref('company', uselist=False))
 
 class PlacementDrive(db.Model):
+
     id = db.Column(db.Integer, primary_key=True)
-    company_id = db.Column(db.Integer, db.ForeignKey('company.id', ondelete='CASCADE'), nullable=False)
+
+    company_id = db.Column(
+        db.Integer,
+        db.ForeignKey('company.id', ondelete='CASCADE'),
+        nullable=False
+    )
 
     job_title = db.Column(db.String(255), nullable=False)
     job_description = db.Column(db.Text)
-    branch = db.Column(db.String(100))
-    min_cgpa = db.Column(db.Float)
 
-    deadline = db.Column(db.DateTime)
-    status = db.Column(db.String(50), default="pending")
+    eligible_branches = db.Column(db.String(255), nullable=False)
+    min_cgpa = db.Column(db.Float, nullable=False)
+
+    package = db.Column(db.Float, nullable=False)   # e.g. 12.5 (LPA)
+    location = db.Column(db.String(255), nullable=False)
+
+    deadline = db.Column(db.DateTime, nullable=False)
+    status = db.Column(db.String(50), default="Upcoming")
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
-    applications = db.relationship('Application', backref='drive', cascade='all, delete')
+    applications = db.relationship(
+        'Application',
+        backref='drive',
+        cascade='all, delete'
+    )
 
 class Application(db.Model):
     id = db.Column(db.Integer, primary_key=True)

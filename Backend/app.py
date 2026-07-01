@@ -59,11 +59,15 @@ api.add_resource(CompanyRegisterApi, '/companies/register')
 from controllers.admin_apis import GetCompanyListApi
 api.add_resource(GetCompanyListApi, '/companies')
 
-from controllers.student_apis import StudentProfileApi
+from controllers.student_apis import StudentProfileApi, ActivePlacementDrivesApi
 api.add_resource(StudentProfileApi, '/student/profile')
-
+api.add_resource(ActivePlacementDrivesApi, '/student/drives')
 # api.add_resource(get_company_list, '/student/companies')
 # api.add_resource(company_drive_list, '/student/companies/<int:company_id>/drives')
+from controllers.comapny_apis import CompanyProfileApi ,PlacementDriveApi, PlacementDriveListApi
+api.add_resource(CompanyProfileApi, '/company/profile')
+api.add_resource(PlacementDriveApi, '/company/drives')
+api.add_resource(PlacementDriveListApi, '/company/drives')
 
 if __name__ == '__main__':
     app.run(debug=True)
