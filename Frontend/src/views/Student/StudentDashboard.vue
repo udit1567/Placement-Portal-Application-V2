@@ -1,3 +1,254 @@
+<script setup>
+import { ref, computed, onMounted } from "vue"
+import { activeTab } from "@/services/uiState"
+
+const token = localStorage.getItem("token")
+
+const studentProfile = ref({})
+const approvedCompanies = ref([])
+const myApplications = ref([])
+const companyDrives = ref([])
+const drivesList = ref([])
+
+const selectedCompany = ref(null)
+const selectedDrive = ref(null)
+const selectedDriveDetails = ref(null)
+
+const selectedCount = computed(() => {
+  return myApplications.value.filter(app => app.status === "Selected").length
+})
+
+const upcomingDrivesCount = computed(() => {
+  return drivesList.value.filter(d => d.status === "Upcoming" || d.status === "Active").length
+})
+
+const profileForm = ref({
+  name: "",
+  email: "",
+  phone: "",
+  branch: "",
+  cgpa: 0,
+  graduationYear: 2026,
+  resumeName: "",
+  resumeFile: null
+})
+
+async function loadData() {
+  try {
+    const profileRes = await fetch(
+      "http://127.0.0.1:5000/api/student/profile",
+      {
+        headers: {
+          Authorization: token
+        }
+      }
+    )
+
+    if (profileRes.ok) {
+      const data = await profileRes.json()
+
+      studentProfile.value = data.student
+
+      profileForm.value = {
+        name: data.student.name,
+        email: data.student.email,
+        phone: data.student.phone,
+        branch: data.student.branch,
+        cgpa: data.student.cgpa,
+        graduationYear: data.student.graduationYear,
+        resumeName: data.student.resumeName,
+        resumeFile: null
+      }
+    }
+
+
+
+    const appsRes = await fetch(
+      "http://127.0.0.1:5000/api/student/applications",
+      {
+        headers: {
+          Authorization: token
+        }
+      }
+    )
+
+    if (appsRes.ok) {
+      const data = await appsRes.json()
+      myApplications.value = data.applications
+    }
+  } catch (err) {
+    console.error(err)
+  }
+}
+
+async function loadDrives() {
+  try {
+    const drivesRes = await fetch("http://127.0.0.1:5000/api/student/drives", {
+      headers: { Authorization: token }
+    })
+
+    if (drivesRes.ok) {
+      const data = await drivesRes.json()
+      drivesList.value = data.drives || []
+    }
+  } catch (err) {
+    console.error(err)
+  }
+}
+
+onMounted(async () => {
+  await loadData()
+  await loadDrives()
+})
+
+async function selectCompany(org) {
+  selectedCompany.value = org
+  selectedDrive.value = null
+  try {
+    const res = await fetch(`http://127.0.0.1:5000/api/student/companies/${org.id}/drives`, {
+      headers: { "Authorization": token }
+    })
+    if (res.ok) {
+      const data = await res.json()
+      companyDrives.value = data.drives || []
+    }
+  } catch (err) {
+    console.error(err)
+  }
+}
+
+function selectDrive(drive) {
+  selectedDrive.value = drive
+}
+
+function viewDriveDetails(drive) {
+  selectedDriveDetails.value = drive
+}
+
+function isEligible(drive) {
+  const cgpaEligible = studentProfile.value.cgpa >= drive.min_cgpa
+
+  const branchEligible = drive.eligible_branches.includes(
+    studentProfile.value.branch
+  )
+
+  return cgpaEligible && branchEligible
+}
+
+function hasApplied(driveId) {
+  return myApplications.value.some(app => app.driveId === driveId)
+}
+
+async function submitApplication(driveId) {
+  if (hasApplied(driveId)) return
+  try {
+    const res = await fetch(`http://127.0.0.1:5000/api/student/apply/${driveId}`, {
+      method: "POST",
+      headers: { "Authorization": token }
+    })
+    const data = await res.json()
+    if (!res.ok) {
+      alert(data.message || "Application failed")
+      return
+    }
+    alert(data.message)
+    selectedDrive.value = null
+    selectedDriveDetails.value = null
+    await loadData()
+    await loadDrives()
+  } catch (err) {
+    console.error(err)
+  }
+}
+
+function uploadResume(event) {
+  const file = event.target.files[0]
+  if (file) {
+    profileForm.value.resumeFile = file
+    profileForm.value.resumeName = file.name
+  }
+}
+
+async function saveProfile() {
+  try {
+    const formData = new FormData()
+    formData.append("name", profileForm.value.name)
+    formData.append("phone", profileForm.value.phone)
+    formData.append("branch", profileForm.value.branch)
+    formData.append("cgpa", profileForm.value.cgpa)
+    formData.append("graduationYear", profileForm.value.graduationYear)
+    if (profileForm.value.resumeFile) {
+      formData.append("resume", profileForm.value.resumeFile)
+    }
+
+    const res = await fetch("http://127.0.0.1:5000/api/student/profile", {
+      method: "PUT",
+      headers: { "Authorization": token },
+      body: formData
+    })
+    const data = await res.json()
+    if (!res.ok) {
+      alert(data.message || "Profile update failed")
+      return
+    }
+    alert("Profile Updated Successfully!")
+    await loadData()
+  } catch (err) {
+    console.error(err)
+  }
+}
+
+const searchQuery = ref("")
+const filteredDrives = computed(() => {
+  return drivesList.value.filter(d => {
+    const query = searchQuery.value.toLowerCase()
+    return d.company.toLowerCase().includes(query) || d.name.toLowerCase().includes(query)
+  })
+})
+
+const settingsForm = ref({
+  currentPassword: "",
+  newPassword: "",
+  confirmPassword: ""
+})
+
+function changePassword() {
+  if (settingsForm.value.newPassword !== settingsForm.value.confirmPassword) {
+    alert("New passwords do not match!")
+    return
+  }
+  alert("Password updated successfully!")
+  settingsForm.value = {
+    currentPassword: "",
+    newPassword: "",
+    confirmPassword: ""
+  }
+}
+
+function badgeClass(status) {
+  switch (status) {
+    case "Selected":
+      return "badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1.5"
+    case "Shortlisted":
+      return "badge bg-info-subtle text-info border border-info-subtle rounded-pill px-3 py-1.5"
+    case "Applied":
+      return "badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3 py-1.5"
+    case "Rejected":
+      return "badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-3 py-1.5"
+    case "Active":
+      return "badge bg-success"
+    case "Upcoming":
+      return "badge bg-warning text-dark"
+    case "Completed":
+      return "badge bg-secondary"
+    case "Closed":
+      return "badge bg-dark"
+    default:
+      return "badge bg-light text-dark"
+  }
+}
+</script>
+
 <template>
   <div class="container-fluid py-4">
     <div v-if="activeTab === 'dashboard'">
@@ -47,7 +298,7 @@
             </div>
           </div>
 
-          <div class="card shadow-sm border-0 bg-white">
+          <div class="card shadow-sm border-1 bg-white">
             <div class="card-header bg-transparent border-bottom py-3">
               <strong class="text-dark">Applied Drives</strong>
             </div>
@@ -56,7 +307,7 @@
                 <table class="table mb-0 align-middle">
                   <thead>
                     <tr>
-                      <th class="px-3">#</th>
+                      <th class="px-3">id.</th>
                       <th>Drive</th>
                       <th>Company</th>
                       <th>Status</th>
@@ -65,7 +316,7 @@
                   <tbody>
                     <tr v-for="(app, index) in myApplications" :key="app.id">
                       <td class="px-3">{{ index + 1 }}</td>
-                      <td>{{ app.driveName }}</td>
+                      <td>{{ app.jobTitle }}</td>
                       <td>{{ app.company }}</td>
                       <td>
                         <span :class="badgeClass(app.status)">{{ app.status }}</span>
@@ -259,9 +510,9 @@
             <tbody>
               <tr v-for="(app, index) in myApplications" :key="app.id">
                 <td>{{ index + 1 }}</td>
-                <td><strong>{{ app.driveName }}</strong></td>
+                <td><strong>{{ app.jobTitle }}</strong></td>
                 <td>{{ app.company }}</td>
-                <td>{{ app.date }}</td>
+                <td>{{ app.appliedDate }}</td>
                 <td>
                   <span :class="badgeClass(app.status)">{{ app.status }}</span>
                 </td>
@@ -274,273 +525,9 @@
         </div>
       </div>
     </div>
-
-    <div v-else-if="activeTab === 'settings'">
-      <h3 class="fw-bold mb-4">Security Settings</h3>
-      <div class="card shadow-sm border-0 bg-white p-4" style="max-width: 500px;">
-        <form @submit.prevent="changePassword">
-          <div class="mb-3">
-            <label class="form-label">Current Password</label>
-            <input type="password" class="form-control" v-model="settingsForm.currentPassword" required />
-          </div>
-          <div class="mb-3">
-            <label class="form-label">New Password</label>
-            <input type="password" class="form-control" v-model="settingsForm.newPassword" required />
-          </div>
-          <div class="mb-3">
-            <label class="form-label">Confirm New Password</label>
-            <input type="password" class="form-control" v-model="settingsForm.confirmPassword" required />
-          </div>
-          <button type="submit" class="btn btn-primary">Update Password</button>
-        </form>
-      </div>
-    </div>
   </div>
 </template>
 
-<script setup>
-import { ref, computed, onMounted } from "vue"
-import { activeTab } from "@/services/uiState"
-
-const token = localStorage.getItem("token")
-
-const studentProfile = ref({})
-const approvedCompanies = ref([])
-const myApplications = ref([])
-const companyDrives = ref([])
-const drivesList = ref([])
-
-const selectedCompany = ref(null)
-const selectedDrive = ref(null)
-const selectedDriveDetails = ref(null)
-
-const selectedCount = computed(() => {
-  return myApplications.value.filter(app => app.status === "Selected").length
-})
-
-const upcomingDrivesCount = computed(() => {
-  return drivesList.value.filter(d => d.status === "Upcoming" || d.status === "Active").length
-})
-
-const profileForm = ref({
-  name: "",
-  email: "",
-  phone: "",
-  branch: "",
-  cgpa: 0,
-  graduationYear: 2026,
-  resumeName: "",
-  resumeFile: null
-})
-
-async function loadData() {
-  try {
-    const profileRes = await fetch(
-      "http://127.0.0.1:5000/api/student/profile",
-      {
-        headers: {
-          Authorization: token
-        }
-      }
-    )
-
-    if (profileRes.ok) {
-      const data = await profileRes.json()
-
-      studentProfile.value = data.student
-
-      profileForm.value = {
-        name: data.student.name,
-        email: data.student.email,
-        phone: data.student.phone,
-        branch: data.student.branch,
-        cgpa: data.student.cgpa,
-        graduationYear: data.student.graduationYear,
-        resumeName: data.student.resumeName,
-        resumeFile: null
-      }
-    }
-
-
-
-    const appsRes = await fetch("http://127.0.0.1:5000/api/student/applications", {
-      headers: { "Authorization": token }
-    })
-    if (appsRes.ok) {
-      myApplications.value = await appsRes.json()
-    }
-  } catch (err) {
-    console.error(err)
-  }
-}
-
-async function loadDrives() {
-  try {
-    const drivesRes = await fetch("http://127.0.0.1:5000/api/student/drives", {
-      headers: { Authorization: token }
-    })
-
-    if (drivesRes.ok) {
-      const data = await drivesRes.json()
-      drivesList.value = data.drives || []
-    }
-  } catch (err) {
-    console.error(err)
-  }
-}
-
-onMounted(async () => {
-  await loadData()
-  await loadDrives()
-})
-
-async function selectCompany(org) {
-  selectedCompany.value = org
-  selectedDrive.value = null
-  try {
-    const res = await fetch(`http://127.0.0.1:5000/api/student/companies/${org.id}/drives`, {
-      headers: { "Authorization": token }
-    })
-    if (res.ok) {
-      const data = await res.json()
-      companyDrives.value = data.drives || []
-    }
-  } catch (err) {
-    console.error(err)
-  }
-}
-
-function selectDrive(drive) {
-  selectedDrive.value = drive
-}
-
-function viewDriveDetails(drive) {
-  selectedDriveDetails.value = drive
-}
-
-function isEligible(drive) {
-  const cgpaEligible = studentProfile.value.cgpa >= drive.min_cgpa
-
-  const branchEligible = drive.eligible_branches.includes(
-    studentProfile.value.branch
-  )
-
-  return cgpaEligible && branchEligible
-}
-
-function hasApplied(driveId) {
-  return myApplications.value.some(app => app.driveId === driveId)
-}
-
-async function submitApplication(driveId) {
-  if (hasApplied(driveId)) return
-  try {
-    const res = await fetch(`http://127.0.0.1:5000/api/student/apply/${driveId}`, {
-      method: "POST",
-      headers: { "Authorization": token }
-    })
-    const data = await res.json()
-    if (!res.ok) {
-      alert(data.message || "Application failed")
-      return
-    }
-    alert(data.message)
-    selectedDrive.value = null
-    selectedDriveDetails.value = null
-    await loadData()
-    await loadDrives()
-  } catch (err) {
-    console.error(err)
-  }
-}
-
-function uploadResume(event) {
-  const file = event.target.files[0]
-  if (file) {
-    profileForm.value.resumeFile = file
-    profileForm.value.resumeName = file.name
-  }
-}
-
-async function saveProfile() {
-  try {
-    const formData = new FormData()
-    formData.append("name", profileForm.value.name)
-    formData.append("phone", profileForm.value.phone)
-    formData.append("branch", profileForm.value.branch)
-    formData.append("cgpa", profileForm.value.cgpa)
-    formData.append("graduationYear", profileForm.value.graduationYear)
-    if (profileForm.value.resumeFile) {
-      formData.append("resume", profileForm.value.resumeFile)
-    }
-
-    const res = await fetch("http://127.0.0.1:5000/api/student/profile", {
-      method: "PUT",
-      headers: { "Authorization": token },
-      body: formData
-    })
-    const data = await res.json()
-    if (!res.ok) {
-      alert(data.message || "Profile update failed")
-      return
-    }
-    alert("Profile Updated Successfully!")
-    await loadData()
-  } catch (err) {
-    console.error(err)
-  }
-}
-
-const searchQuery = ref("")
-const filteredDrives = computed(() => {
-  return drivesList.value.filter(d => {
-    const query = searchQuery.value.toLowerCase()
-    return d.company.toLowerCase().includes(query) || d.name.toLowerCase().includes(query)
-  })
-})
-
-const settingsForm = ref({
-  currentPassword: "",
-  newPassword: "",
-  confirmPassword: ""
-})
-
-function changePassword() {
-  if (settingsForm.value.newPassword !== settingsForm.value.confirmPassword) {
-    alert("New passwords do not match!")
-    return
-  }
-  alert("Password updated successfully!")
-  settingsForm.value = {
-    currentPassword: "",
-    newPassword: "",
-    confirmPassword: ""
-  }
-}
-
-function badgeClass(status) {
-  switch (status) {
-    case "Selected":
-      return "badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1.5"
-    case "Shortlisted":
-      return "badge bg-info-subtle text-info border border-info-subtle rounded-pill px-3 py-1.5"
-    case "Applied":
-      return "badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3 py-1.5"
-    case "Rejected":
-      return "badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-3 py-1.5"
-    case "Active":
-      return "badge bg-success"
-    case "Upcoming":
-      return "badge bg-warning text-dark"
-    case "Completed":
-      return "badge bg-secondary"
-    case "Closed":
-      return "badge bg-dark"
-    default:
-      return "badge bg-light text-dark"
-  }
-}
-</script>
 
 <style scoped>
 .stat-card {
