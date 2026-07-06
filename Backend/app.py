@@ -27,7 +27,6 @@ def create_app():
                 password='admin123',
                 roles=[admin_role]
             )
-
         db.session.commit()
 
     return app, api
@@ -36,38 +35,65 @@ app, api = create_app()
 
 CORS(app)
 
-@app.route('/celery')
-def example():
-    from celery_app import example_task
-    example_task.delay()
-    return "Task has been triggered!"
-@app.route('/send-email')
-def send_email_route():
-    from celery_app import send_welcome_email
-    to_email = 'udit@placementportal.com'
-    send_welcome_email.delay(to_email)
-    return "Email has been sent!"
 
 from controllers.auth_apis import LoginApi, LogoutApi, StudentRegisterApi, CompanyRegisterApi
-
 
 api.add_resource(LoginApi, '/login')
 api.add_resource(LogoutApi, '/logout')
 api.add_resource(StudentRegisterApi, '/students/register')
 api.add_resource(CompanyRegisterApi, '/companies/register')
 
-from controllers.admin_apis import GetCompanyListApi
-api.add_resource(GetCompanyListApi, '/companies')
+from controllers.admin_apis import (PendingPlacementDrivesApi,
+                                    PendingCompaniesApi, 
+                                    ApproveCompanyApi, 
+                                    RejectCompanyApi, 
+                                    GetCompaniesApi, 
+                                    GetStudentsApi,
+                                    CompanyStatusApi,
+                                    StudentStatusApi,
+                                    ActivatePlacementDrive,
+                                    AdminPlacementDrives,
+                                    AdminApplications,
+                                    AdminReportsApi,
+                                    AdminStatsApi)
+api.add_resource(PendingPlacementDrivesApi, '/admin/drives/pending')
+api.add_resource(PendingCompaniesApi, '/admin/companies/pending')
+api.add_resource(ApproveCompanyApi, '/admin/companies/approve/<int:company_id>')
+api.add_resource(RejectCompanyApi, '/admin/companies/reject/<int:company_id>')
+api.add_resource(GetCompaniesApi, '/admin/companies')
+api.add_resource(GetStudentsApi, '/admin/students')
+api.add_resource(CompanyStatusApi, '/admin/companies/status/<int:company_id>')
+api.add_resource(StudentStatusApi, '/admin/students/status/<int:student_id>')
+api.add_resource(ActivatePlacementDrive, '/admin/drives/activate/<int:drive_id>')
+api.add_resource(AdminPlacementDrives, '/admin/drives')
+api.add_resource(AdminApplications, '/admin/applications')
+api.add_resource(AdminReportsApi, '/admin/reports')
+api.add_resource(AdminStatsApi, '/admin/stats')
 
-from controllers.student_apis import StudentProfileApi, ActivePlacementDrivesApi
+
+from controllers.student_apis import (StudentProfileApi, 
+                                      ActivePlacementDrivesApi, 
+                                      ApplyPlacementDriveApi,
+                                      StudentApplicationsApi,
+                                      StudentApplicationReport) 
 api.add_resource(StudentProfileApi, '/student/profile')
 api.add_resource(ActivePlacementDrivesApi, '/student/drives')
-# api.add_resource(get_company_list, '/student/companies')
-# api.add_resource(company_drive_list, '/student/companies/<int:company_id>/drives')
-from controllers.comapny_apis import CompanyProfileApi ,PlacementDriveApi, PlacementDriveListApi
+api.add_resource(ApplyPlacementDriveApi, '/student/apply/<int:drive_id>')
+api.add_resource(StudentApplicationsApi, '/student/applications')
+api.add_resource(StudentApplicationReport, '/student/applications/reports/<int:user_id>')
+
+
+from controllers.comapny_apis import (CompanyProfileApi,
+                                      PlacementDriveApi, 
+                                      PlacementDriveDetailApi, 
+                                      PlacementDriveListApi, 
+                                      CompanyApplicantsApi,
+                                      ResumeApi)
 api.add_resource(CompanyProfileApi, '/company/profile')
 api.add_resource(PlacementDriveApi, '/company/drives')
 api.add_resource(PlacementDriveListApi, '/company/drives')
+api.add_resource(CompanyApplicantsApi, '/company/applicants')
+api.add_resource(ResumeApi, "/company/resumes/<string:filename>")
 
 if __name__ == '__main__':
     app.run(debug=True)
