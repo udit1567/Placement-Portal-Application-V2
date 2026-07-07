@@ -9,7 +9,7 @@ const email = ref('')
 const password = ref('')
 const passwordError = ref('')
 const loading = ref(false)
-
+const errorMessage = ref("")
 const validatePassword = () => {
   if (password.value.length < 8) {
     passwordError.value =
@@ -49,7 +49,7 @@ async function login() {
     const data = await response.json()
 
     if (!response.ok) {
-      alert(data.message || 'Login failed')
+      errorMessage.value = data.error || data.message || "Login failed."
       return
     }
 
@@ -92,6 +92,9 @@ async function login() {
 <template>
   <div class="auth-page">
     <div class="card auth-card">
+      <div v-if="errorMessage" class="alert alert-danger mb-1">
+        {{ errorMessage }}
+      </div>
       <h2 class="auth-title">Login</h2>
 
       <form @submit.prevent="login">
@@ -99,38 +102,21 @@ async function login() {
         <div class="form-group">
           <label for="email">Email Address</label>
 
-          <input
-            id="email"
-            type="email"
-            placeholder="Enter email"
-            v-model="email"
-          />
+          <input id="email" type="email" placeholder="Enter email" v-model="email" />
         </div>
 
         <div class="form-group">
           <label for="password">Password</label>
 
-          <input
-            id="password"
-            type="password"
-            placeholder="Enter password"
-            v-model="password"
-            @input="validatePassword"
-          />
+          <input id="password" type="password" placeholder="Enter password" v-model="password"
+            @input="validatePassword" />
 
-          <p
-            v-if="passwordError"
-            class="error-text"
-          >
+          <p v-if="passwordError" class="error-text">
             {{ passwordError }}
           </p>
         </div>
 
-        <button
-          type="submit"
-          class="btn btn-primary"
-          :disabled="loading"
-        >
+        <button type="submit" class="btn btn-primary" :disabled="loading">
           {{ loading ? 'Logging In...' : 'Login' }}
         </button>
 

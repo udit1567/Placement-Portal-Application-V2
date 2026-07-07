@@ -1,4 +1,3 @@
-```vue
 <script setup>
 import { ref } from "vue"
 
@@ -21,7 +20,8 @@ const company = ref({
   companyName: "",
   website: "",
   phone: "",
-  description: ""
+  description: "",
+  industry: ""
 })
 
 function handleResumeUpload(event) {
@@ -160,8 +160,18 @@ async function registerCompany() {
         </button>
       </form>
 
-      <!-- COMPANY FORM -->
       <form v-if="role === 'company'" @submit.prevent="registerCompany">
+        <div class="form-group">
+          <label>Company Name</label>
+          <input type="text" class="form-input" v-model="company.companyName" placeholder="Enter company name"
+            required />
+        </div>
+
+        <div class="form-group">
+          <label>Industry</label>
+          <input type="text" class="form-input" v-model="company.industry" placeholder="Enter industry" required />
+        </div>
+
         <div class="form-group">
           <label>Email</label>
           <input type="email" class="form-input" v-model="company.email" placeholder="Enter company email" required />
@@ -171,22 +181,18 @@ async function registerCompany() {
           <label>Password</label>
           <input type="password" class="form-input" v-model="company.password" placeholder="Create password" required />
         </div>
-
         <div class="form-group">
-          <label>Company Name</label>
-          <input type="text" class="form-input" v-model="company.companyName" placeholder="Enter company name"
-            required />
+          <label>Phone Number</label>
+          <input type="text" class="form-input" v-model="company.phone" placeholder="Enter phone number" required />
         </div>
+
 
         <div class="form-group">
           <label>Website</label>
           <input type="url" class="form-input" v-model="company.website" placeholder="https://company.com" required />
         </div>
 
-        <div class="form-group">
-          <label>Phone Number</label>
-          <input type="text" class="form-input" v-model="company.phone" placeholder="Enter phone number" required />
-        </div>
+
 
         <div class="form-group">
           <label>Description</label>
@@ -248,4 +254,3 @@ async function registerCompany() {
   border: none;
 }
 </style>
-```

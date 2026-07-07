@@ -1,21 +1,3 @@
-<template>
-  <aside class="sidebar" :class="{ collapsed: isSidebarCollapsed, 'mobile-show': !isSidebarCollapsed }">
-    <div class="list-group list-group-flush w-100 border-0">
-      <button 
-        v-for="item in menuItems" 
-        :key="item.id" 
-        @click="activeTab = item.id" 
-        class="sidebar-item" 
-        :class="{ active: activeTab === item.id }"
-        :title="isSidebarCollapsed ? item.name : ''"
-      >
-        <i :class="['bi', item.icon]"></i>
-        <span class="sidebar-label" v-show="!isSidebarCollapsed">{{ item.name }}</span>
-      </button>
-    </div>
-  </aside>
-</template>
-
 <script setup>
 import { computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
@@ -35,7 +17,6 @@ const menuItems = computed(() => {
       { id: "profile", name: "My Profile", icon: "bi-person-circle" },
       { id: "drives", name: "Placement Drives", icon: "bi-briefcase" },
       { id: "applications", name: "My Applications", icon: "bi-file-earmark-check" },
-      { id: "settings", name: "Settings", icon: "bi-gear" }
     ]
   } else if (currentRole === 'company') {
     return [
@@ -43,7 +24,6 @@ const menuItems = computed(() => {
       { id: "profile", name: "Company Profile", icon: "bi-building-gear" },
       { id: "drives", name: "Manage Drives", icon: "bi-calendar-range" },
       { id: "applicants", name: "Applicants", icon: "bi-person-badge" },
-      { id: "settings", name: "Settings", icon: "bi-gear" }
     ]
   } else if (currentRole === 'admin') {
     return [
@@ -53,7 +33,6 @@ const menuItems = computed(() => {
       { id: "drives", name: "Placement Drives", icon: "bi-calendar-event" },
       { id: "applications", name: "Applications", icon: "bi-file-earmark-text" },
       { id: "reports", name: "Reports & Analytics", icon: "bi-bar-chart-line" },
-      { id: "settings", name: "Settings", icon: "bi-gear" }
     ]
   }
   return []
@@ -63,3 +42,23 @@ watch(role, () => {
   activeTab.value = 'dashboard'
 })
 </script>
+
+<template>
+  <aside class="sidebar" :class="{ collapsed: isSidebarCollapsed, 'mobile-show': !isSidebarCollapsed }">
+    <div class="list-group list-group-flush w-100 border-0">
+      <button 
+        v-for="item in menuItems" 
+        :key="item.id" 
+        @click="activeTab = item.id" 
+        class="sidebar-item" 
+        :class="{ active: activeTab === item.id }"
+        :title="isSidebarCollapsed ? item.name : ''"
+      >
+        <i :class="['bi', item.icon]"></i>
+        <span class="sidebar-label" v-show="!isSidebarCollapsed">{{ item.name }}</span>
+      </button>
+    </div>
+  </aside>
+</template>
+
+
