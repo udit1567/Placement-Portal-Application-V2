@@ -38,6 +38,7 @@ class Student(db.Model):
 
     phone = db.Column(db.String(20))
     resume_url = db.Column(db.String(255))
+    status = db.Column(db.String(20), nullable=False, default="Active")
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     applications = db.relationship('Application', backref='student', cascade='all, delete')
@@ -52,7 +53,7 @@ class Company(db.Model):
     phone = db.Column(db.String(20))
     industry = db.Column(db.String(100))
     description = db.Column(db.Text)
-    approved = db.Column(db.Boolean, default=False)
+    status = db.Column(db.String(20), nullable=False, default="Pending")
 
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
@@ -75,7 +76,7 @@ class PlacementDrive(db.Model):
     eligible_branches = db.Column(db.String(255), nullable=False)
     min_cgpa = db.Column(db.Float, nullable=False)
 
-    package = db.Column(db.Float, nullable=False)   # e.g. 12.5 (LPA)
+    package = db.Column(db.Float, nullable=False) 
     location = db.Column(db.String(255), nullable=False)
 
     deadline = db.Column(db.DateTime, nullable=False)

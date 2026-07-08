@@ -4,9 +4,12 @@ from flask_security import utils, auth_token_required, roles_required, current_u
 from controllers.database import db
 from controllers.models import *
 from werkzeug.utils import secure_filename
+from flask import send_file
 import os
 
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
+# Apis for company profile get and update.
 class CompanyProfileApi(Resource):
 
     @auth_token_required
@@ -24,9 +27,10 @@ class CompanyProfileApi(Resource):
             "company": {
                 "name": company.name,
                 "email": current_user.email,
+                "industry": company.industry,
+                "phone": company.phone,
                 "website": company.website,
                 "description": company.description,
-                "approved": company.approved
             }
         }), 200)
 
@@ -54,31 +58,23 @@ class CompanyProfileApi(Resource):
                     "error": "Email already exists"
                 }), 400)
 
-            current_user.email = email
-
+        current_user.email = email
         company.name = data.get("name", company.name)
         company.website = data.get("website", company.website)
         company.description = data.get("description", company.description)
-
+        company.phone = data.get("phone", company.phone)
+        company.industry = data.get("industry", company.industry)
         db.session.commit()
 
         return make_response(jsonify({
-            "message": "Company profile updated successfully",
-            "company": {
-                "name": company.name,
-                "email": current_user.email,
-                "website": company.website,
-                "description": company.description,
-            }
+            "message": "Company profile updated successfully"
         }), 200)
     
-
+# Apis for company placement drive posting
 class PlacementDriveApi(Resource):
-
     @auth_token_required
     @roles_required("company")
     def post(self):
-
         data = request.get_json()
 
         company = Company.query.filter_by(user_id=current_user.id).first()
@@ -122,27 +118,13 @@ class PlacementDriveApi(Resource):
             package=float(data.get("package")),
             location=data.get("location"),
             deadline=deadline,
-            status="open"
         )
 
         db.session.add(drive)
         db.session.commit()
 
         return make_response(jsonify({
-            "message": "Placement drive created successfully",
-            "drive": {
-                "id": drive.id,
-                "job_title": drive.job_title,
-                "job_description": drive.job_description,
-                "eligible_branches": drive.eligible_branches.split(","),
-                "min_cgpa": drive.min_cgpa,
-                "package": drive.package,
-                "location": drive.location,
-                "deadline": drive.deadline.isoformat(),
-                "status": drive.status,
-                "created_at": drive.created_at.isoformat()
-            }
-        }), 201)
+            "message": "Placement drive created successfully",}), 201)
     
 
 class PlacementDriveListApi(Resource):
@@ -182,20 +164,15 @@ class PlacementDriveListApi(Resource):
         }), 200)
     
 
-class PlacementDriveDetailApi(Resource):
+class PlacementDriveUpdateApi(Resource):
 
     @auth_token_required
     @roles_required("company")
     def put(self, drive_id):
 
-        data = request.get_json()
-
         company = Company.query.filter_by(user_id=current_user.id).first()
-
         if not company:
-            return make_response(jsonify({
-                "error": "Company profile not found"
-            }), 404)
+            return {"error": "Company profile not found"}, 404
 
         drive = PlacementDrive.query.filter_by(
             id=drive_id,
@@ -203,53 +180,181 @@ class PlacementDriveDetailApi(Resource):
         ).first()
 
         if not drive:
-            return make_response(jsonify({
-                "error": "Placement drive not found"
-            }), 404)
+            return {"error": "Placement drive not found"}, 404
 
-        if "job_title" in data:
-            drive.job_title = data["job_title"]
+        data = request.get_json()
 
-        if "job_description" in data:
-            drive.job_description = data["job_description"]
+        drive.job_title = data.get("job", drive.job_title)
+        drive.job_description = data.get("description", drive.job_description)
+        drive.location = data.get("location", drive.location)
+        drive.package = float(data.get("package", drive.package))
+        drive.min_cgpa = float(data.get("min_cgpa", drive.min_cgpa))
 
         if "eligible_branches" in data:
-            drive.eligible_branches = (
-                ",".join(data["eligible_branches"])
-                if isinstance(data["eligible_branches"], list)
-                else data["eligible_branches"]
-            )
+            drive.eligible_branches = data["eligible_branches"]
+        db.session.commit()
 
-        if "min_cgpa" in data:
-            drive.min_cgpa = float(data["min_cgpa"])
+        return {
+            "message": "Placement drive updated successfully"
+        }, 200
+    
 
-        if "package" in data:
-            drive.package = float(data["package"])
+class CompanyApplicantsApi(Resource):
+    @auth_token_required
+    @roles_required("company")
+    def get(self):
 
-        if "location" in data:
-            drive.location = data["location"]
+        company = Company.query.filter_by(user_id=current_user.id).first()
 
-        if "deadline" in data:
-            try:
-                drive.deadline = datetime.fromisoformat(data["deadline"])
-            except ValueError:
-                return make_response(jsonify({
-                    "error": "Invalid deadline format. Use YYYY-MM-DDTHH:MM:SS"
-                }), 400)
+        if not company:
+            return {"error": "Company not found"}, 404
+
+        applications = (
+            db.session.query(Application)
+            .join(Student, Student.id == Application.student_id)
+            .join(PlacementDrive, PlacementDrive.id == Application.drive_id)
+            .filter(PlacementDrive.company_id == company.id)
+            .order_by(Application.applied_at.desc())
+            .all()
+        )
+
+        applicants = []
+
+        for app in applications:
+            applicants.append({
+                "id": app.id,
+                "studentName": app.student.full_name,
+                "branch": app.student.branch,
+                "cgpa": app.student.cgpa,
+                "driveTitle": app.drive.job_title,
+                "appliedDate": app.applied_at.strftime("%d %b %Y"),
+                "status": app.status,
+                "resumeUrl": os.path.basename(app.student.resume_url)
+            })
+
+        return {
+            "applicants": applicants
+        }, 200
+    
+class PlacementDriveStatusApi(Resource):
+
+    @auth_token_required
+    @roles_required("company")
+    def put(self, drive_id):
+
+        company = Company.query.filter_by(user_id=current_user.id).first()
+        if not company:
+            return {"error": "Company profile not found"}, 404
+
+        drive = PlacementDrive.query.filter_by(
+            id=drive_id,
+            company_id=company.id
+        ).first()
+
+        if not drive:
+            return {"error": "Placement drive not found"}, 404
+
+        data = request.get_json()
+
+        status = data.get("status")
+
+        allowed_status = [
+            "Upcoming",
+            "Active",
+            "Closed",
+            "Completed"
+        ]
+
+        if status not in allowed_status:
+            return {"error": "Invalid drive status"}, 400
+
+        drive.status = status
 
         db.session.commit()
 
-        return make_response(jsonify({
-            "message": "Placement drive updated successfully",
-            "drive": {
-                "id": drive.id,
-                "job_title": drive.job_title,
-                "job_description": drive.job_description,
-                "eligible_branches": drive.eligible_branches.split(","),
-                "min_cgpa": drive.min_cgpa,
-                "package": drive.package,
-                "location": drive.location,
-                "deadline": drive.deadline.isoformat(),
-                "status": drive.status
-            }
-        }), 200)
+        return {
+            "message": "Drive status updated successfully"
+        }, 200
+    
+class ApplicationStatusApi(Resource):
+
+    @auth_token_required
+    @roles_required("company")
+    def put(self, application_id):
+
+        company = Company.query.filter_by(user_id=current_user.id).first()
+        if not company:
+            return {"error": "Company profile not found"}, 404
+
+        application = (
+            Application.query
+            .join(PlacementDrive)
+            .filter(
+                Application.id == application_id,
+                PlacementDrive.company_id == company.id
+            )
+            .first()
+        )
+
+        if not application:
+            return {"error": "Application not found"}, 404
+
+        data = request.get_json()
+
+        status = data.get("status")
+
+        allowed_status = [
+            "Applied",
+            "Shortlisted",
+            "Interview Scheduled",
+            "Selected",
+            "Rejected"
+        ]
+
+        if status not in allowed_status:
+            return {"error": "Invalid application status"}, 400
+
+        application.status = status
+
+        if status == "Selected":
+
+            placement = Placement.query.filter_by(
+                student_id=application.student_id,
+                drive_id=application.drive_id
+            ).first()
+
+            if not placement:
+                placement = Placement(
+                    student_id=application.student_id,
+                    company_id=application.drive.company_id,
+                    drive_id=application.drive_id,
+                    position=application.drive.job_title,
+                    salary=application.drive.package
+                )
+                db.session.add(placement)
+
+        db.session.commit()
+
+        return {
+            "message": "Application status updated successfully"
+        }, 200
+    
+class ResumeApi(Resource):
+    def get(self, filename):
+        file_path = os.path.join(
+            BASE_DIR,
+            "uploads",
+            "resumes",
+            filename
+        )
+
+        if not os.path.exists(file_path):
+            return {
+                "error": "Resume not found"
+            }, 404
+
+        return send_file(
+            file_path,
+            mimetype="application/pdf",
+            as_attachment=False
+        )

@@ -15,26 +15,47 @@ class LoginApi(Resource):
 
         if not data:
             return make_response(
-                jsonify({"error": "Invalid input"}),
-                400
-            )
+                jsonify({"error": "Invalid input"}),400)
 
         email = data.get("email")
         password = data.get("password")
 
         if not email or not password:
-            return make_response(
-                jsonify({"error": "Email and password are required"}),
-                400
-            )
+            return make_response(jsonify({"error": "Email and password are required"}),400)
 
         user = user_datastore.find_user(email=email)
 
         if user is None or not utils.verify_password(password, user.password):
-            return make_response(
-                jsonify({"error": "Invalid email or password"}),
-                401
-            )
+            return make_response(jsonify({"error": "Invalid email or password"}),401)
+        
+        role_names = [role.name for role in user.roles]
+
+        if "student" in role_names:
+            student = Student.query.filter_by(user_id=user.id).first()
+
+            if student and student.status == "Blocked":
+                return make_response(
+                    jsonify({
+                        "error": "Your account has been blocked. Please contact the administrator."
+                    }),403)
+            
+        elif "company" in role_names:
+            company = Company.query.filter_by(user_id=user.id).first()
+
+            if company:
+                if company.status == "Pending":
+                    return make_response(
+                        jsonify({"error": "Your company registration is pending admin approval."}),403)
+
+                elif company.status == "Rejected":
+                    return make_response(
+                        jsonify({
+                            "error": "Your company registration has been rejected. Please contact the administrator."}),403)
+
+                elif company.status == "Blocked":
+                    return make_response(
+                        jsonify({
+                            "error": "Your company account has been blocked. Please contact the administrator."}),403)
 
         utils.login_user(user)
         auth_token = user.get_auth_token()
@@ -146,6 +167,8 @@ class CompanyRegisterApi(Resource):
             user_id=user.id,
             name=data.get("companyName"),
             website=data.get("website"),
+            phone=data.get("phone"),
+            industry=data.get("industry"),
             description=data.get("description"),
         )
 
