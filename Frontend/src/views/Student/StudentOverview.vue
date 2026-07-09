@@ -1,7 +1,5 @@
 <script setup>
-import { ref } from "vue"
-
-const props = defineProps({
+defineProps({
   studentProfile: {
     type: Object,
     required: true
@@ -24,63 +22,7 @@ const props = defineProps({
   }
 })
 
-const emit = defineEmits(['applied'])
-
-const token = localStorage.getItem("token")
-const selectedCompany = ref(null)
-const selectedDrive = ref(null)
-const companyDrives = ref([])
-
-async function selectCompany(org) {
-  selectedCompany.value = org
-  selectedDrive.value = null
-  try {
-    const res = await fetch(`http://127.0.0.1:5000/api/student/companies/${org.id}/drives`, {
-      headers: { "Authorization": token }
-    })
-    if (res.ok) {
-      const data = await res.json()
-      companyDrives.value = data.drives || []
-    }
-  } catch (err) {
-    console.error(err)
-  }
-}
-
-function selectDrive(drive) {
-  selectedDrive.value = drive
-}
-
-function isEligible(drive) {
-  const cgpaEligible = props.studentProfile.cgpa >= drive.min_cgpa
-  const branchEligible = drive.eligible_branches.includes(props.studentProfile.branch)
-  return cgpaEligible && branchEligible
-}
-
-function hasApplied(driveId) {
-  return props.myApplications.some(app => app.driveId === driveId)
-}
-
-async function submitApplication(driveId) {
-  if (hasApplied(driveId)) return
-  try {
-    const res = await fetch(`http://127.0.0.1:5000/api/student/apply/${driveId}`, {
-      method: "POST",
-      headers: { "Authorization": token }
-    })
-    const data = await res.json()
-    if (!res.ok) {
-      alert(data.message || "Application failed")
-      return
-    }
-    alert(data.message)
-    selectedDrive.value = null
-    selectedCompany.value = null
-    emit('applied')
-  } catch (err) {
-    console.error(err)
-  }
-}
+defineEmits(['applied'])
 
 function badgeClass(status) {
   switch (status) {
@@ -141,20 +83,8 @@ function badgeClass(status) {
     </div>
 
     <div class="row">
-      <div class="col-lg-6">
-        <div class="card shadow-sm border-0 bg-white mb-4">
-          <div class="card-header bg-transparent border-bottom py-3">
-            <strong class="text-dark">Organizations</strong>
-          </div>
-          <div class="card-body">
-            <div v-for="org in approvedCompanies" :key="org.id" class="company-row">
-              <div>{{ org.name }}</div>
-              <button class="btn btn-primary btn-sm" @click="selectCompany(org)">View</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="card shadow-sm border-1 bg-white">
+      <div class="col-12">
+        <div class="card shadow-sm border-0 bg-white">
           <div class="card-header bg-transparent border-bottom py-3">
             <strong class="text-dark">Applied Drives</strong>
           </div>
@@ -187,41 +117,6 @@ function badgeClass(status) {
           </div>
         </div>
       </div>
-
-      <div class="col-lg-6">
-        <div v-if="selectedCompany" class="card shadow-sm border-0 bg-white mb-4">
-          <div class="card-header bg-transparent border-bottom py-3">
-            <strong class="text-dark">{{ selectedCompany.name }}</strong>
-          </div>
-          <div class="card-body">
-            <p class="text-secondary">{{ selectedCompany.description }}</p>
-            <h6 class="mt-4 fw-bold">Available Drives</h6>
-            <div v-for="drive in companyDrives" :key="drive.id" class="company-row">
-              <span>{{ drive.job_title }}</span>
-              <button class="btn btn-primary btn-sm" @click="selectDrive(drive)">Details</button>
-            </div>
-            <div v-if="companyDrives.length === 0" class="text-muted">No active drives for this company.</div>
-          </div>
-        </div>
-
-        <div v-if="selectedDrive" class="card shadow-sm border-0 bg-white">
-          <div class="card-header bg-transparent border-bottom py-3">
-            <strong class="text-dark">{{ selectedDrive.job_title }}</strong>
-          </div>
-          <div class="card-body">
-            <p><b>Role:</b> {{ selectedDrive.job }}</p>
-            <p><b>Location:</b> {{ selectedDrive.location }}</p>
-            <p><b>Salary:</b> {{ selectedDrive.salary }}</p>
-            <p><b>Required CGPA:</b> {{ selectedDrive.cgpaCriteria }}</p>
-            <p><b>Eligible Branches:</b> {{ selectedDrive.branchCriteria }}</p>
-            <p class="text-secondary">{{ selectedDrive.description }}</p>
-            <button class="btn btn-success" :disabled="hasApplied(selectedDrive.id) || !isEligible(selectedDrive)"
-              @click="submitApplication(selectedDrive.id)">
-              {{ hasApplied(selectedDrive.id) ? 'Applied' : isEligible(selectedDrive) ? 'Apply Now' : 'Not Eligible' }}
-            </button>
-          </div>
-        </div>
-      </div>
     </div>
   </div>
 </template>
@@ -236,16 +131,5 @@ function badgeClass(status) {
 .stat-card h2 {
   margin-bottom: 6px;
   font-size: 2.2rem;
-}
-
-.company-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 16px;
-  border: 1px solid #e3e3e3;
-  border-radius: 12px;
-  margin-bottom: 12px;
-  background-color: #ffffff;
 }
 </style>

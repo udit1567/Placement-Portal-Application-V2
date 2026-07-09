@@ -119,7 +119,7 @@ function badgeClass(status) {
                 <span :class="badgeClass(drive.status)">{{ drive.status }}</span>
               </td>
               <td>
-                <button class="btn btn-outline-primary btn-sm" @click="viewDriveDetails(drive)">View Details</button>
+                <button class="btn btn-primary btn-sm" @click="viewDriveDetails(drive)">View Details</button>
               </td>
             </tr>
             <tr v-if="filteredDrives.length === 0">

@@ -102,7 +102,7 @@ function badgeClass(status) {
                 <span :class="badgeClass(app.status)">{{ app.status }}</span>
               </td>
               <td>
-                <button class="btn btn-outline-primary btn-sm" @click="emit('reviewApplicant', app)">Review</button>
+                <button class="btn btn-primary btn-sm" @click="emit('reviewApplicant', app)">Review</button>
               </td>
             </tr>
             <tr v-if="filteredApplicants.length === 0">

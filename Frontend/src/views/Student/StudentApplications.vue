@@ -193,7 +193,7 @@ function badgeClass(status) {
       <h3 class="fw-bold mb-0">My Applications</h3>
 
       <button
-        class="btn btn-outline-primary d-flex align-items-center gap-2"
+        class="btn btn-primary d-flex align-items-center gap-2"
         @click="exportApplications"
         :disabled="isExporting"
       >

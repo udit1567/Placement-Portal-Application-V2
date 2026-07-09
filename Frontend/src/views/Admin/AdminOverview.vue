@@ -14,7 +14,7 @@ defineProps({
   }
 })
 
-defineEmits(['updateCompanyStatus','updateDriveStatus'])
+defineEmits(['updateCompanyStatus','updateDriveStatus','viewCompany','viewDrive'])
 </script>
 
 <template>
@@ -51,9 +51,9 @@ defineEmits(['updateCompanyStatus','updateDriveStatus'])
       </div>
     </div>
 
-    <div class="row">
-      <div class="col-lg-6">
-        <div class="card shadow-sm border-0 bg-white mb-4">
+    <div class="row g-4">
+      <div class="col-12">
+        <div class="card shadow-sm border-0 bg-white">
           <div class="card-header bg-transparent border-bottom py-3">
             <strong class="text-dark">Company Registrations Pending Approval</strong>
           </div>
@@ -72,10 +72,10 @@ defineEmits(['updateCompanyStatus','updateDriveStatus'])
                   <tr v-for="company in pendingCompanies" :key="company.id">
                     <td class="px-3"><strong>{{ company.name }}</strong></td>
                     <td>{{ company.industry }}</td>
-                    <td><a :href="company.website" target="_blank" class="text-decoration-none">{{ company.website
-                        }}</a></td>
+                    <td><a :href="company.website" target="_blank" class="text-decoration-none">{{ company.website }}</a></td>
                     <td>
-                      <div class="btn-group">
+                      <div class="d-flex gap-2">
+                        <button class="btn btn-primary btn-sm" @click="$emit('viewCompany', company)">Review</button>
                         <button class="btn btn-success btn-sm" @click="$emit('updateCompanyStatus', company.id, 'Approved')">Approve</button>
                         <button class="btn btn-danger btn-sm" @click="$emit('updateCompanyStatus', company.id, 'Rejected')">Reject</button>
                       </div>
@@ -91,7 +91,7 @@ defineEmits(['updateCompanyStatus','updateDriveStatus'])
         </div>
       </div>
 
-      <div class="col-lg-6">
+      <div class="col-12">
         <div class="card shadow-sm border-0 bg-white">
           <div class="card-header bg-transparent border-bottom py-3">
             <strong class="text-dark">Placement Drive Approvals Pending</strong>
@@ -113,7 +113,8 @@ defineEmits(['updateCompanyStatus','updateDriveStatus'])
                     <td>{{ drive.company }}</td>
                     <td>{{ drive.package }}</td>
                     <td>
-                      <div class="btn-group">
+                      <div class="d-flex gap-2">
+                        <button class="btn btn-primary btn-sm" @click="$emit('viewDrive', drive)">Review</button>
                         <button class="btn btn-success btn-sm" @click="$emit('updateDriveStatus', drive.id, 'Active')">Approve</button>
                         <button class="btn btn-danger btn-sm" @click="$emit('updateDriveStatus', drive.id, 'Rejected')">Reject</button>
                       </div>

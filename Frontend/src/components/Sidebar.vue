@@ -24,6 +24,8 @@ const menuItems = computed(() => {
       { id: "profile", name: "Company Profile", icon: "bi-building-gear" },
       { id: "drives", name: "Manage Drives", icon: "bi-calendar-range" },
       { id: "applicants", name: "Applicants", icon: "bi-person-badge" },
+      { id: "interviews", name: "Interview", icon: "bi-calendar-check" },
+      { id: "placements", name: "Placements", icon: "bi-trophy" },
     ]
   } else if (currentRole === 'admin') {
     return [

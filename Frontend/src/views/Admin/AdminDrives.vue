@@ -80,7 +80,7 @@ function badgeClass(status) {
                 <span :class="badgeClass(drive.status)">{{ drive.status }}</span>
               </td>
               <td>
-                <button v-if="drive.status === 'Active'" class="btn btn-outline-secondary btn-sm"
+                <button v-if="drive.status === 'Active'" class="btn btn-secondary btn-sm"
                   @click="emit('updateDriveStatus', drive.id, 'Completed')">Mark Completed</button>
               </td>
             </tr>

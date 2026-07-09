@@ -27,8 +27,10 @@ import { computed } from 'vue'
 import { isSidebarCollapsed } from '@/services/uiState'
 
 const router = useRouter()
+const route = useRoute()
 
 const hasToken = computed(() => {
+  const path = route.path
   return !!localStorage.getItem("token")
 })
 
@@ -63,11 +65,9 @@ async function logout() {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
   padding: 0 32px;
-
   display: flex;
   align-items: center;
   justify-content: space-between;
-
   position: sticky;
   top: 0;
   z-index: 100;
@@ -97,6 +97,7 @@ async function logout() {
 
 .logout-btn {
   background: none;
+  border: none;
   padding: 0;
   font-size: inherit;
 }

@@ -1,6 +1,8 @@
 <script setup>
 import { ref } from "vue"
+import { useRouter } from "vue-router"
 
+const router = useRouter()
 const role = ref("")
 
 const student = ref({
@@ -34,7 +36,6 @@ async function registerStudent() {
 
     formData.append("email", student.value.email)
     formData.append("password", student.value.password)
-
     formData.append("full_name", student.value.fullName)
     formData.append("branch", student.value.branch)
     formData.append("cgpa", student.value.cgpa)
@@ -61,6 +62,7 @@ async function registerStudent() {
 
     alert("Student Registration Successful")
     console.log(data)
+    router.push("/login")
 
   } catch (error) {
     console.error(error)
@@ -89,6 +91,7 @@ async function registerCompany() {
 
     alert("Company Registration Successful")
     console.log(data)
+    router.push("/login")
 
   } catch (error) {
     console.error(error)
@@ -186,13 +189,10 @@ async function registerCompany() {
           <input type="text" class="form-input" v-model="company.phone" placeholder="Enter phone number" required />
         </div>
 
-
         <div class="form-group">
           <label>Website</label>
           <input type="url" class="form-input" v-model="company.website" placeholder="https://company.com" required />
         </div>
-
-
 
         <div class="form-group">
           <label>Description</label>
@@ -246,7 +246,6 @@ async function registerCompany() {
 .btn {
   width: 100%;
   margin-top: 10px;
-
 }
 
 .btn-primary {

@@ -8,7 +8,7 @@ const props = defineProps({
   }
 })
 
-const emit = defineEmits(['updateStudentStatus'])
+const emit = defineEmits(['updateStudentStatus', 'viewStudent'])
 
 const studentSearch = ref("")
 const filteredStudents = computed(() => {
@@ -52,11 +52,16 @@ const filteredStudents = computed(() => {
               </td>
 
               <td>
-                <button class="btn btn-sm" :class="s.status === 'Active'
-                  ? 'btn-outline-danger'
-                  : 'btn-outline-success'" @click="emit('updateStudentStatus', s.id, s.status === 'Active' ? 'Blocked' : 'Active')">
-                  {{ s.status === 'Active' ? 'Block' : 'Unblock' }}
-                </button>
+                <div class="d-flex gap-2">
+                  <button class="btn btn-primary btn-sm" @click="emit('viewStudent', s)">
+                    Review
+                  </button>
+                  <button class="btn btn-sm" :class="s.status === 'Active'
+                    ? 'btn-danger'
+                    : 'btn-success'" @click="emit('updateStudentStatus', s.id, s.status === 'Active' ? 'Blocked' : 'Active')">
+                    {{ s.status === 'Active' ? 'Block' : 'Unblock' }}
+                  </button>
+                </div>
               </td>
             </tr>
 

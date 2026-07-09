@@ -8,7 +8,7 @@ const props = defineProps({
   }
 })
 
-const emit = defineEmits(['updateCompanyStatus'])
+const emit = defineEmits(['updateCompanyStatus', 'viewCompany'])
 
 const companySearch = ref("")
 const filteredCompanies = computed(() => {
@@ -54,11 +54,16 @@ const filteredCompanies = computed(() => {
               </td>
 
               <td>
-                <button class="btn btn-sm" :class="c.status === 'Approved'
-                  ? 'btn-outline-danger'
-                  : 'btn-outline-success'" @click="emit('updateCompanyStatus', c.id, c.status === 'Approved' ? 'Blocked' : 'Approved')">
-                  {{ c.status === 'Approved' ? 'Block' : 'Approve' }}
-                </button>
+                <div class="d-flex gap-2">
+                  <button class="btn btn-primary btn-sm" @click="emit('viewCompany', c)">
+                    Review
+                  </button>
+                  <button class="btn btn-sm" :class="c.status === 'Approved'
+                    ? 'btn-danger'
+                    : 'btn-success'" @click="emit('updateCompanyStatus', c.id, c.status === 'Approved' ? 'Blocked' : 'Approved')">
+                    {{ c.status === 'Approved' ? 'Block' : 'Approve' }}
+                  </button>
+                </div>
               </td>
             </tr>
 

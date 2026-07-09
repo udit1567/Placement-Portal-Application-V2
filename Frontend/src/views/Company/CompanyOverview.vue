@@ -135,7 +135,7 @@ function badgeClass(status) {
                   <div class="fw-bold text-dark">{{ app.studentName }}</div>
                   <small class="text-muted">{{ app.driveTitle }}</small>
                 </div>
-                <button class="btn btn-outline-primary btn-sm" @click="emit('reviewApplicant', app)">Review</button>
+                <button class="btn btn-primary btn-sm" @click="emit('reviewApplicant', app)">Review</button>
               </li>
               <li v-if="recentApplicants.length === 0" class="list-group-item text-center py-4 text-muted">No
                 applications to review.</li>
