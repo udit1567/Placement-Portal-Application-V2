@@ -1,4 +1,5 @@
 from celery_worker import celery_app
+
 from mail import send_email
 from datetime import datetime,timedelta
 import time
@@ -10,7 +11,8 @@ from controllers.models import (
     Application,
     User
 )
-
+import os
+import csv
 
 @celery_app.task(name="send_remainder_email")
 def send_remainder_email():
@@ -217,7 +219,50 @@ def send_monthly_report_email():
     print("Monthly report email sent successfully.")
 
 
-@celery_app.task(name='student_application_csv')
+@celery_app.task(name="student_application_csv")
 def export_student_applications_csv(user_id):
-    time.sleep(10)  # Simulate a delay for the task
-    return f'Student applications CSV exported successfully for user {user_id}!'    
+
+    student = Student.query.filter_by(user_id=user_id).first()
+    time.sleep(10)  # Simulate a delay for demonstration purposes
+    if not student:
+        return {"status": "FAILED"}
+
+    applications = (
+        db.session.query(Application)
+        .join(PlacementDrive)
+        .join(Company)
+        .filter(Application.student_id == student.id)
+        .order_by(Application.applied_at.desc())
+        .all()
+    )
+
+    os.makedirs("exports", exist_ok=True)
+
+    filename = f"exports/student_{student.id}.csv"
+
+    with open(filename, "w", newline="", encoding="utf-8") as file:
+
+        writer = csv.writer(file)
+
+        writer.writerow([
+            "Student ID",
+            "Company Name",
+            "Drive Title",
+            "Application Status",
+            "Applied Date"
+        ])
+
+        for app in applications:
+
+            writer.writerow([
+                student.id,
+                app.drive.company.name,
+                app.drive.job_title,
+                app.status,
+                app.applied_at.strftime("%d-%m-%Y")
+            ])
+
+    return {
+        "status": "SUCCESS",
+        "filename": filename
+    }  

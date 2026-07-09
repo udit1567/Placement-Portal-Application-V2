@@ -1,13 +1,8 @@
-from celery import Celery, Task
+from celery_config import celery_app,Task
 from celery.schedules import crontab
 from datetime import timedelta
 from app import app 
-celery_app = Celery('task', broker='redis://localhost:6379/0', backend='redis://localhost:6379/0', include=['task'])
 
-celery_app.conf.update(
-    timezone='Asia/Kolkata',
-    enable_utc=False,
-) 
 
 class FlaskTask(Task):
     def __call__(self, *args, **kwargs):

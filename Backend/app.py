@@ -91,6 +91,7 @@ from controllers.comapny_apis import (CompanyProfileApi,
                                       CompanyApplicantsApi,
                                       PlacementDriveStatusApi,
                                       ApplicationStatusApi,
+                                      ScheduleInterviewApi,
                                       ResumeApi)
 api.add_resource(CompanyProfileApi, '/company/profile')
 api.add_resource(PlacementDriveApi, '/company/drives')
@@ -99,6 +100,7 @@ api.add_resource(PlacementDriveUpdateApi, '/company/drives/<int:drive_id>')
 api.add_resource(CompanyApplicantsApi, '/company/applicants')
 api.add_resource(PlacementDriveStatusApi, '/company/drives/status/<int:drive_id>')
 api.add_resource(ApplicationStatusApi, '/company/applications/status/<int:application_id>')
+api.add_resource(ScheduleInterviewApi, '/company/interviews/<int:application_id>')
 api.add_resource(ResumeApi, "/company/resumes/<string:filename>")
 
 if __name__ == '__main__':
