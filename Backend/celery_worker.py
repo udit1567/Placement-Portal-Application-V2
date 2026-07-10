@@ -22,6 +22,6 @@ celery_app.conf.beat_schedule = {
     'send_monthly_reports': {
         'task': 'send_monthly_report_email',
         # 'schedule': crontab(day_of_month=1, hour=10, minute=0),  # On the 1st of every month at 10:00 AM
-        'schedule': timedelta(seconds=120),  # Every 5 seconds
+        'schedule': timedelta(seconds=10),  # Every 5 seconds
     },
 }

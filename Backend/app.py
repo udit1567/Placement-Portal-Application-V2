@@ -7,12 +7,13 @@ from controllers.config import Config
 from controllers.user_datastore import user_datastore
 from flask_cors import CORS
 from controllers.cache import cache
-
+cors = CORS()
 def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
     db.init_app(app)
     cache.init_app(app)
+    cors.init_app(app,origins=["*"], supports_credentials=True)
     security = Security(app, user_datastore)
 
     api = Api(app, prefix='/api')
@@ -35,7 +36,7 @@ def create_app():
 
 app, api = create_app()
 
-CORS(app)
+
 
 
 from controllers.auth_apis import LoginApi, LogoutApi, StudentRegisterApi, CompanyRegisterApi

@@ -4,13 +4,15 @@ from flask_security import utils, auth_token_required, roles_required
 from controllers.database import db
 from controllers.models import *
 from controllers.cache import cache
+import os
+
 
 # Api to get pending placement drives for Approval by Admin
 class PendingPlacementDrivesApi(Resource):
 
     @auth_token_required
     @roles_required("admin")
-    # @cache.cached(timeout=30)
+    
     def get(self):
 
         drives = PlacementDrive.query.filter_by(
@@ -50,6 +52,9 @@ class PendingCompaniesApi(Resource):
                     "name": company.name,
                     "industry": company.industry,
                     "website": company.website,
+                    "status": company.status,
+                    "description": company.description,
+                    "phone": company.phone,
                     "created_at": company.created_at.isoformat()
                 }
                 for company in companies
@@ -75,6 +80,7 @@ class GetCompaniesApi(Resource):
                     "website": company.website,
                     "phone": company.phone,
                     "industry": company.industry,
+                    "description": company.description,
                     "status": company.status,
                     "created_at": company.created_at.isoformat()
                 }
@@ -99,6 +105,9 @@ class GetStudentsApi(Resource):
                     "branch": student.branch,
                     "cgpa": student.cgpa,
                     "status": student.status,
+                    "phone": student.phone,
+                    "graduation_year": student.graduation_year,
+                    "resumeUrl": os.path.basename(student.resume_url),
                     "created_at": student.created_at.isoformat()
                 }
                 for student in students
@@ -242,6 +251,7 @@ class AdminApplications(Resource):
 
     @auth_token_required
     @roles_required("admin")
+    @cache.cached(timeout=30)
     def get(self):
 
         applications = (

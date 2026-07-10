@@ -1,15 +1,17 @@
 from celery_worker import celery_app
-
+from sqlalchemy import func
 from mail import send_email
 from datetime import datetime,timedelta
 import time
 from controllers.database import db
 from controllers.models import (
+    Role,
     Student,
     Company,
     PlacementDrive,
     Application,
-    User
+    User,
+    Placement
 )
 import os
 import csv
@@ -31,22 +33,16 @@ def send_remainder_email():
             for branch in drive.eligible_branches.split(",")
         ]
 
-        print(f"\nDrive: {drive.job_title}")
-        print(f"Eligible Branches: {eligible_branches}")
-
         students = Student.query.filter(
             Student.cgpa >= drive.min_cgpa,
             Student.status == "Active"
         ).all()
-
-        print(f"Eligible by CGPA: {len(students)} students")
 
         for student in students:
 
             print(f"Checking {student.full_name} ({student.branch}, {student.cgpa})")
 
             if student.branch.lower() not in eligible_branches:
-                print(" -> Skipped (Branch not eligible)")
                 continue
 
             already_applied = Application.query.filter_by(
@@ -55,10 +51,9 @@ def send_remainder_email():
             ).first()
 
             if already_applied:
-                print(" -> Skipped (Already applied)")
                 continue
 
-            print(f" -> Sending to {student.user.email}")
+            print(f"Sending to {student.user.email}")
 
             html = f"""
             <html>
@@ -99,18 +94,21 @@ def send_remainder_email():
                 )
 
                 reminder_count += 1
-                print(" -> Email sent")
+                print("Email sent")
 
             except Exception as e:
-                print(f" -> Email failed: {e}")
+                print(f"Email failed: {e}")
 
     return f"Sent {reminder_count} reminder emails."
 
 
+
+from datetime import datetime
+
 @celery_app.task(name="send_monthly_report_email")
 def send_monthly_report_email():
 
-    today = datetime.utcnow()
+    today = datetime.now()
 
     start_of_month = datetime(today.year, today.month, 1)
 
@@ -119,7 +117,7 @@ def send_monthly_report_email():
     else:
         next_month = datetime(today.year, today.month + 1, 1)
 
-    # Statistics
+    # Monthly Statistics
     total_students = Student.query.count()
 
     total_companies = Company.query.count()
@@ -134,28 +132,48 @@ def send_monthly_report_email():
         Application.applied_at < next_month
     ).count()
 
-    selected_students = Application.query.filter(
-        Application.status == "selected",
-        Application.applied_at >= start_of_month,
-        Application.applied_at < next_month
-    ).count()
+    total_placements = db.session.query(
+    func.count(func.distinct(Placement.student_id))
+    ).filter(
+        Placement.created_at >= start_of_month,
+        Placement.created_at < next_month
+    ).scalar()
+
+    average_package = db.session.query(
+        func.avg(Placement.salary)
+    ).filter(
+        Placement.created_at >= start_of_month,
+        Placement.created_at < next_month
+    ).scalar()
+
+    average_package = round(average_package, 2) if average_package else 0
+
+    highest_package = db.session.query(
+        func.max(Placement.salary)
+    ).filter(
+        Placement.created_at >= start_of_month,
+        Placement.created_at < next_month
+    ).scalar()
+
+    highest_package = round(highest_package, 2) if highest_package else 0
 
     placement_rate = (
-        round((selected_students / total_students) * 100, 2)
+        round((total_placements / total_students) * 100, 2)
         if total_students > 0 else 0
     )
-
+    # HTML Report
     html = f"""
     <html>
-    <body>
+    <body style="font-family: Arial, sans-serif;">
+
         <h2>Monthly Placement Report</h2>
 
-        <p><b>Month:</b> {today.strftime("%B %Y")}</p>
+        <p><strong>Report Month:</strong> {today.strftime("%B %Y")}</p>
 
-        <table border="1" cellpadding="8" cellspacing="0">
-            <tr>
-                <th>Metric</th>
-                <th>Value</th>
+        <table border="1" cellpadding="8" cellspacing="0" style="border-collapse: collapse;">
+            <tr style="background-color:#f2f2f2;">
+                <th align="left">Metric</th>
+                <th align="left">Value</th>
             </tr>
 
             <tr>
@@ -174,49 +192,57 @@ def send_monthly_report_email():
             </tr>
 
             <tr>
-                <td>Applications</td>
+                <td>Applications Received</td>
                 <td>{total_applications}</td>
             </tr>
 
             <tr>
-                <td>Students Selected</td>
-                <td>{selected_students}</td>
+                <td>Total Placements</td>
+                <td>{total_placements}</td>
+            </tr>
+
+            <tr>
+                <td>Average Package</td>
+                <td>{average_package:.2f} LPA</td>
+            </tr>
+
+            <tr>
+                <td>Highest Package</td>
+                <td>{highest_package:.2f} LPA</td>
             </tr>
 
             <tr>
                 <td>Placement Rate</td>
                 <td>{placement_rate}%</td>
             </tr>
+
         </table>
 
         <br>
 
         <p>
             This is an automatically generated monthly report from the
-            Placement Portal.
+            <strong>Placement Portal</strong>.
         </p>
 
     </body>
     </html>
     """
 
-    # Send to all admin users
-    admins = (
-        User.query.join(User.roles)
-        .filter_by(name="admin")
-        .all()
+    admin = (User.query.join(User.roles).filter(Role.name == "admin").first())
+
+    if not admin:
+        return "No admin user found."
+
+    send_email(
+        "no-reply@placementportal.com",
+        admin.email,
+        f"Monthly Placement Report - {today.strftime('%B %Y')}",
+        html,
+        html=True
     )
 
-    for admin in admins:
-        send_email(
-            "no-reply@placementportal.com",
-            admin.email,
-            f"Monthly Placement Report - {today.strftime('%B %Y')}",
-            html,
-            html=True
-        )
-
-    print("Monthly report email sent successfully.")
+    return "Monthly report email sent successfully."
 
 
 @celery_app.task(name="student_application_csv")

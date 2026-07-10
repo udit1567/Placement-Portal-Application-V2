@@ -54,7 +54,6 @@ class Company(db.Model):
     industry = db.Column(db.String(100))
     description = db.Column(db.Text)
     status = db.Column(db.String(20), nullable=False, default="Pending")
-
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     drives = db.relationship('PlacementDrive', backref='company', cascade='all, delete')
@@ -63,63 +62,42 @@ class Company(db.Model):
 class PlacementDrive(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
-
-    company_id = db.Column(
-        db.Integer,
-        db.ForeignKey('company.id', ondelete='CASCADE'),
-        nullable=False
-    )
+    company_id = db.Column(db.Integer,db.ForeignKey('company.id', ondelete='CASCADE'),nullable=False)
 
     job_title = db.Column(db.String(255), nullable=False)
     job_description = db.Column(db.Text)
-
     eligible_branches = db.Column(db.String(255), nullable=False)
     min_cgpa = db.Column(db.Float, nullable=False)
-
     package = db.Column(db.Float, nullable=False) 
     location = db.Column(db.String(255), nullable=False)
-
     deadline = db.Column(db.DateTime, nullable=False)
     status = db.Column(db.String(50), default="Upcoming")
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
-    applications = db.relationship(
-        'Application',
-        backref='drive',
-        cascade='all, delete'
-    )
+    applications = db.relationship('Application',backref='drive',cascade='all, delete')
 
 class Application(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-
     student_id = db.Column(db.Integer, db.ForeignKey('student.id', ondelete='CASCADE'), nullable=False)
     drive_id = db.Column(db.Integer, db.ForeignKey('placement_drive.id', ondelete='CASCADE'), nullable=False)
 
     status = db.Column(db.String(50), default="applied")
     applied_at = db.Column(db.DateTime, default=datetime.utcnow)
-
     interview = db.relationship('Interview',backref='application',uselist=False,cascade='all, delete-orphan')
-
     __table_args__ = (db.UniqueConstraint('student_id', 'drive_id', name='unique_application'),)
 
 
 class Interview(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     application_id = db.Column(db.Integer, db.ForeignKey('application.id', ondelete='CASCADE'), nullable=False)
-
     interview_date = db.Column(db.DateTime)
     interview_type = db.Column(db.String(50)) 
-    result = db.Column(db.String(50)) 
 
 class Placement(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-
     student_id = db.Column(db.Integer, db.ForeignKey('student.id', ondelete='CASCADE'), nullable=False)
     company_id = db.Column(db.Integer, db.ForeignKey('company.id', ondelete='CASCADE'), nullable=False)
     drive_id = db.Column(db.Integer, db.ForeignKey('placement_drive.id', ondelete='CASCADE'))
-
     position = db.Column(db.String(255))
     salary = db.Column(db.Float)
-    joining_date = db.Column(db.Date)
-
     created_at = db.Column(db.DateTime, default=datetime.utcnow)

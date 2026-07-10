@@ -140,9 +140,7 @@ class PlacementDriveListApi(Resource):
                 "error": "Company profile not found"
             }), 404)
 
-        drives = PlacementDrive.query.filter_by(
-            company_id=company.id
-        ).order_by(PlacementDrive.created_at.desc()).all()
+        drives = PlacementDrive.query.filter_by(company_id=company.id).order_by(PlacementDrive.created_at.desc()).all()
 
         return make_response(jsonify({
             "drives": [
@@ -338,6 +336,113 @@ class ApplicationStatusApi(Resource):
         return {
             "message": "Application status updated successfully"
         }, 200
+    
+
+class ScheduleInterviewApi(Resource):
+
+    @auth_token_required
+    @roles_required("company")
+    def post(self, application_id):
+
+        company = Company.query.filter_by(user_id=current_user.id).first()
+        if not company:
+            return {"error": "Company profile not found"}, 404
+
+        application = (
+            Application.query
+            .join(PlacementDrive, PlacementDrive.id == Application.drive_id)
+            .filter(
+                Application.id == application_id,
+                PlacementDrive.company_id == company.id
+            )
+            .first()
+        )
+
+        if not application:
+            return {
+                "error": "Application not found or does not belong to your company"
+            }, 404
+
+        data = request.get_json()
+
+        interview_date = data.get("interview_date")
+        interview_type = data.get("interview_type")
+
+        if not interview_date or not interview_type:
+            return {
+                "error": "Interview date and interview type are required"
+            }, 400
+
+        try:
+            interview_datetime = datetime.strptime(
+                interview_date,
+                "%Y-%m-%d %H:%M:%S"
+            )
+        except ValueError:
+            return {
+                "error": "Invalid datetime format"
+            }, 400
+
+        existing = Interview.query.filter_by(
+            application_id=application.id
+        ).first()
+
+        if existing:
+            return {"error": "Interview already scheduled"}, 400
+
+        interview = Interview(
+            application_id=application.id,
+            interview_date=interview_datetime,
+            interview_type=interview_type,
+        )
+
+        db.session.add(interview)
+        application.status = "Interview Scheduled"
+
+        db.session.commit()
+
+        student = Student.query.get(application.student_id)
+
+        subject = f"Interview Scheduled - {application.drive.job_title}"
+
+        body = f"""
+                    Dear {student.full_name},
+
+                    Congratulations!
+
+                    Your interview has been scheduled by {company.name}.
+
+                    Interview Details
+                    -----------------------------
+                    Company : {company.name}
+                    Job Role: {application.drive.job_title}
+                    Date    : {interview.interview_date.strftime('%d %B %Y')}
+                    Time    : {interview.interview_date.strftime('%I:%M %p')}
+                    Type    : {interview.interview_type}
+
+                    Please be available on time.
+
+                    Best of Luck!
+
+                    Regards,
+                    {current_user.email}
+                    """
+
+        try:
+            from mail import send_email
+            send_email(
+                from_email=current_user.email,
+                to_email=student.user.email,
+                subject=subject,
+                body=body
+            )
+            print(f"Email sending successful")
+        except Exception as e:
+            print(f"Email sending failed: {e}")
+
+        return {
+            "message": "Interview scheduled successfully"
+        }, 201
     
 class ResumeApi(Resource):
     def get(self, filename):

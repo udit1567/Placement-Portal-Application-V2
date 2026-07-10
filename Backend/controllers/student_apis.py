@@ -131,7 +131,6 @@ class ApplyPlacementDriveApi(Resource):
     @roles_required("student")
     def post(self, drive_id):
 
-        # Get logged-in student
         student = Student.query.filter_by(user_id=current_user.id).first()
 
         if not student:
@@ -139,7 +138,6 @@ class ApplyPlacementDriveApi(Resource):
                 "message": "Student not found."
             }), 404)
 
-        # Check if drive exists
         drive = PlacementDrive.query.get(drive_id)
 
         if not drive:
@@ -147,19 +145,16 @@ class ApplyPlacementDriveApi(Resource):
                 "message": "Placement drive not found."
             }), 404)
 
-        # Only active drives can be applied to
         if drive.status != "Active":
             return make_response(jsonify({
                 "message": "This placement drive is not accepting applications."
             }), 400)
 
-        # Deadline check
         if drive.deadline < datetime.utcnow():
             return make_response(jsonify({
                 "message": "Application deadline has passed."
             }), 400)
 
-        # Branch eligibility
         eligible_branches = [
             branch.strip()
             for branch in drive.eligible_branches.split(",")
@@ -170,13 +165,11 @@ class ApplyPlacementDriveApi(Resource):
                 "message": "You are not eligible for this drive."
             }), 400)
 
-        # CGPA eligibility
         if student.cgpa < drive.min_cgpa:
             return make_response(jsonify({
                 "message": f"Minimum CGPA required is {drive.min_cgpa}."
             }), 400)
 
-        # Already applied?
         existing = Application.query.filter_by(
             student_id=student.id,
             drive_id=drive.id
