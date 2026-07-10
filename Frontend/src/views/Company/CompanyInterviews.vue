@@ -131,10 +131,10 @@ function badgeClass(status) {
               <td>
                 <div class="btn-group gap-2">
                   <button class="btn btn-primary btn-sm" @click="openScheduleModal(app)">
-                    <i class="bi bi-calendar-event me-1"></i> Schedule
+                    <i class="bi me-1"></i> Schedule
                   </button>
                    <button class="btn btn-success btn-sm" @click="emit('reviewApplicant', app)">
-                    <i class="bi bi-check-circle me-1"></i> Process / Decision
+                    <i class="bi me-1"></i> Process / Decision
                   </button>
                 </div>
               </td>

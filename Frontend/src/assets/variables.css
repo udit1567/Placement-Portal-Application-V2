@@ -1,7 +1,8 @@
 :root {
-  /* Colors */
-  --primary: #000000;
-  --primary-hover: #222222;
+  --primary: #0d6efd;
+  --primary-hover: #0b5ed7;
+
+  --sidebar-active: #000000;
 
   --bg: #edeff0;
   --surface: #ffffff;
@@ -11,20 +12,16 @@
 
   --border: #e3e3e3;
 
-  /* Radius */
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
 
-  /* Shadows */
   --shadow-card: 0 1px 3px rgba(0,0,0,0.08);
 
-  /* Spacing */
   --space-xs: 8px;
   --space-sm: 12px;
   --space-md: 16px;
   --space-lg: 24px;
 
-  /* Layout */
   --sidebar-width: 250px;
 }

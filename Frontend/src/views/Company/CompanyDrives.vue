@@ -22,7 +22,7 @@ const driveForm = ref({
   deadline: ""
 })
 
-// Edit state
+
 const showEditModal = ref(false)
 const editingDrive = ref(null)
 const editForm = ref({
@@ -138,26 +138,6 @@ async function updateDrive() {
       })
     })
 
-    // Update local state instantly so the frontend shows updates
-    const idx = props.companyDrives.findIndex(d => d.id === editingDrive.value.id)
-    if (idx !== -1) {
-      const d = props.companyDrives[idx]
-      d.job_title = editForm.value.job_title
-      d.name = editForm.value.job_title
-      d.location = editForm.value.location
-      d.package = editForm.value.package
-      d.salary = editForm.value.package
-      d.min_cgpa = editForm.value.min_cgpa
-      d.cgpaCriteria = editForm.value.min_cgpa
-      d.branchCriteria = editForm.value.eligible_branches
-      d.eligible_branches = branchesArray
-      d.job_description = JSON.stringify({
-        location: editForm.value.location,
-        salary: editForm.value.package,
-        description: editForm.value.job_description
-      })
-    }
-
     alert("Placement Drive updated successfully!")
     showEditModal.value = false
     editingDrive.value = null
@@ -220,26 +200,25 @@ function badgeClass(status) {
   <div>
     <h3 class="fw-bold mb-4">Manage Placement Drives</h3>
 
-    <!-- Create Placement Drive -->
     <div class="card shadow-sm border-0 bg-white p-4 mb-4">
       <h5 class="fw-bold mb-3 text-dark">Create Placement Drive</h5>
       <form @submit.prevent="submitDrive">
         <div class="row g-3">
           <div class="col-md-6">
             <label class="form-label">Job Title</label>
-            <input type="text" class="form-control" v-model="driveForm.job_title" placeholder="e.g. Software Engineer"
+            <input type="text" class="form-control" v-model="driveForm.job_title" placeholder="Software Engineer / Data Analyst "
               required />
           </div>
 
           <div class="col-md-6">
             <label class="form-label">Package (LPA)</label>
-            <input type="number" step="0.1" class="form-control" v-model="driveForm.package" placeholder="e.g. 12"
+            <input type="number" step="0.1" class="form-control" v-model="driveForm.package" placeholder="e.g. 12 "
               required />
           </div>
 
           <div class="col-md-6">
             <label class="form-label">Location</label>
-            <input type="text" class="form-control" v-model="driveForm.location" placeholder="e.g. Bangalore / Remote"
+            <input type="text" class="form-control" v-model="driveForm.location" placeholder="Bangalore / Remote / onsite"
               required />
           </div>
 
@@ -305,10 +284,9 @@ function badgeClass(status) {
               </td>
               <td>
                 <div class="btn-group gap-2">
-                  <!-- Edit Drive Option -->
                   <button v-if="drive.status === 'Active' || drive.status === 'Upcoming' || drive.status === 'pending'"
                     class="btn btn-primary btn-sm" @click="openEditModal(drive)">
-                    <i class="bi bi-pencil-square"></i> Edit
+                     Edit
                   </button>
 
                   <button v-if="drive.status === 'Active'" class="btn btn-secondary btn-sm"
@@ -340,7 +318,7 @@ function badgeClass(status) {
       </div>
     </div>
 
-    <!-- Edit Drive Modal -->
+
     <div v-if="showEditModal" class="modal d-block" tabindex="-1" style="background: rgba(0,0,0,0.5)">
       <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content border-0">
