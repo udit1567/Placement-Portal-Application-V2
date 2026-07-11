@@ -62,6 +62,7 @@ defineEmits(['updateCompanyStatus','updateDriveStatus','viewCompany','viewDrive'
               <table class="table mb-0 align-middle">
                 <thead>
                   <tr>
+                    <th class="px-3">Sr.</th>
                     <th class="px-3">Company</th>
                     <th>Industry</th>
                     <th>Website</th>
@@ -69,7 +70,8 @@ defineEmits(['updateCompanyStatus','updateDriveStatus','viewCompany','viewDrive'
                   </tr>
                 </thead>
                 <tbody>
-                  <tr v-for="company in pendingCompanies" :key="company.id">
+                  <tr v-for="company,index in pendingCompanies" :key="company.id">
+                    <td class="px-3"><strong>{{ index + 1 }}</strong></td>
                     <td class="px-3"><strong>{{ company.name }}</strong></td>
                     <td>{{ company.industry }}</td>
                     <td><a :href="company.website" target="_blank" class="text-decoration-none">{{ company.website }}</a></td>

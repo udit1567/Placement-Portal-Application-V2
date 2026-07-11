@@ -2,7 +2,6 @@
 import { ref, computed, onMounted } from "vue"
 import { activeTab } from "@/services/uiState"
 
-// Import subcomponents
 import StudentOverview from "./StudentOverview.vue"
 import StudentProfile from "./StudentProfile.vue"
 import StudentDrives from "./StudentDrives.vue"

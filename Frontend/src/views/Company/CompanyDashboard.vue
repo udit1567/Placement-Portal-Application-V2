@@ -174,7 +174,6 @@ function badgeClass(status) {
     />
   </div>
 
-  <!-- Global Applicant Review Modal -->
   <div v-if="activeReviewApplicant" class="modal d-block" tabindex="-1" style="background: rgba(0,0,0,0.5)">
     <div class="modal-dialog modal-dialog-centered" :class="isViewingResume ? 'modal-xl' : 'modal-md'">
       <div class="modal-content border-0">
@@ -190,7 +189,7 @@ function badgeClass(status) {
           <button type="button" class="btn-close" @click="activeReviewApplicant = null; isViewingResume = false"></button>
         </div>
         <div class="modal-body p-4">
-          <!-- Metadata View -->
+
           <div v-if="!isViewingResume">
             <p><b>Name:</b> {{ activeReviewApplicant.studentName }}</p>
             <p><b>Branch:</b> {{ activeReviewApplicant.branch }}</p>
