@@ -5,9 +5,10 @@ from controllers.database import db
 from controllers.models import *
 from werkzeug.utils import secure_filename
 from controllers.cache import cache
+from flask import send_file
 import os
 
-
+# api to get and update student profile data
 class StudentProfileApi(Resource):
 
     @auth_token_required
@@ -46,27 +47,11 @@ class StudentProfileApi(Resource):
                 "error": "Student profile not found"
             }), 404)
 
-        email = data.get("email")
-        if email and email != current_user.email:
-
-            existing_user = User.query.filter_by(email=email).first()
-
-            if existing_user:
-                return make_response(jsonify({
-                    "error": "Email already exists"
-                }), 400)
-
-            current_user.email = email
-
         student.full_name = data.get("name", student.full_name)
         student.phone = data.get("phone", student.phone)
         student.branch = data.get("branch", student.branch)
-
-        if data.get("cgpa"):
-            student.cgpa = float(data.get("cgpa"))
-
-        if data.get("graduationYear"):
-            student.graduation_year = int(data.get("graduationYear"))
+        student.cgpa = data.get("cgpa")
+        student.graduation_year = data.get("graduationYear")
 
         if resume:
 
@@ -95,8 +80,19 @@ class StudentProfileApi(Resource):
                 "resumeName": student.resume_url
             }
         }), 200)
-    
 
+# api to show students number of companies on the portal   
+class StudentCompaniesApi(Resource):
+    @auth_token_required
+    @roles_required("student")
+    def get(self):
+        total_companies = Company.query.filter_by(status="Approved").count()
+
+        return make_response(jsonify({
+            "total_companies": total_companies
+        }), 200)
+    
+# api to fetch all the active placement drives
 class ActivePlacementDrivesApi(Resource):
 
     @auth_token_required
@@ -124,7 +120,7 @@ class ActivePlacementDrivesApi(Resource):
             ]
         }), 200)
     
-
+# api to apply for a active placement drive
 class ApplyPlacementDriveApi(Resource):
 
     @auth_token_required
@@ -199,7 +195,7 @@ class ApplyPlacementDriveApi(Resource):
             }
         }), 201)
     
-
+# api to get all application data of a student
 class StudentApplicationsApi(Resource):
     @auth_token_required
     @roles_required("student")
@@ -238,7 +234,7 @@ class StudentApplicationsApi(Resource):
             ]
         }, 200
     
-
+# api to triggrt the export csv job
 class StudentApplicationReport(Resource):
     @auth_token_required
     @roles_required("student")
@@ -250,6 +246,7 @@ class StudentApplicationReport(Resource):
             "task_id": task.id
         }, 202
 
+# api to get status of export csv backend job
 from celery_config import celery_app
 class ExportStatusApi(Resource):
 
@@ -282,7 +279,7 @@ class ExportStatusApi(Resource):
         }
     
 
-from flask import send_file
+# api to downlaod the application CSV once background task is completed
 class DownloadStudentCSV(Resource):
 
     @auth_token_required

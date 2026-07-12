@@ -289,7 +289,7 @@ function badgeClass(status) {
                      Edit
                   </button>
 
-                  <button v-if="drive.status === 'Active'" class="btn btn-secondary btn-sm"
+                  <button v-if="drive.status === 'Active'" class="btn btn-warning btn-sm"
                     @click="changeDriveStatus(drive.id, 'Completed')">
                     Complete
                   </button>

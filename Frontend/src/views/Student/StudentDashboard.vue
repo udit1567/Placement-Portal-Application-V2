@@ -10,7 +10,7 @@ import StudentApplications from "./StudentApplications.vue"
 const token = localStorage.getItem("token")
 
 const studentProfile = ref({})
-const approvedCompanies = ref([])
+const approvedCompanies = ref(0)
 const myApplications = ref([])
 const drivesList = ref([])
 
@@ -19,7 +19,7 @@ const selectedCount = computed(() => {
 })
 
 const upcomingDrivesCount = computed(() => {
-  return drivesList.value.filter(d => d.status === "Upcoming" || d.status === "Active").length
+  return drivesList.value.filter(d => d.status === "Upcoming").length
 })
 
 async function loadData() {
@@ -51,13 +51,20 @@ async function loadData() {
       const data = await appsRes.json()
       myApplications.value = data.applications || []
     }
-  } catch (err) {
-    console.error(err)
-  }
-}
+    const res = await fetch(
+      "http://127.0.0.1:5000/api/student/companies",
+      {
+        headers: {
+          Authorization: token
+        }
+      }
+    )
 
-async function loadDrives() {
-  try {
+    if (res.ok) {
+      const data = await res.json()
+      approvedCompanies.value = data.total_companies
+      console.log(approvedCompanies.value)
+    }
     const drivesRes = await fetch("http://127.0.0.1:5000/api/student/drives", {
       headers: { Authorization: token }
     })
@@ -66,50 +73,38 @@ async function loadDrives() {
       const data = await drivesRes.json()
       drivesList.value = data.drives || []
     }
+
   } catch (err) {
     console.error(err)
   }
 }
 
-async function refreshAll() {
-  await loadData()
-  await loadDrives()
-}
-
 onMounted(async () => {
-  await refreshAll()
+  await loadData()
 })
 </script>
 
 <template>
   <div class="container-fluid py-4">
-    <StudentOverview
-      v-if="activeTab === 'dashboard'"
+    <StudentOverview v-if="activeTab === 'dashboard'" 
       :student-profile="studentProfile"
       :approved-companies="approvedCompanies"
-      :my-applications="myApplications"
+      :my-applications="myApplications" 
       :selected-count="selectedCount"
-      :upcoming-drives-count="upcomingDrivesCount"
-      @applied="refreshAll"
-    />
+      :upcoming-drives-count="upcomingDrivesCount" 
+      @applied="loadData" />
 
-    <StudentProfile
-      v-else-if="activeTab === 'profile'"
-      :student-profile="studentProfile"
-      @profile-saved="loadData"
-    />
+    <StudentProfile v-else-if="activeTab === 'profile'"
+      :student-profile="studentProfile" 
+      @profile-saved="loadData" />
 
-    <StudentDrives
-      v-else-if="activeTab === 'drives'"
-      :drives-list="drivesList"
+    <StudentDrives v-else-if="activeTab === 'drives'" 
+      :drives-list="drivesList" 
       :student-profile="studentProfile"
       :my-applications="myApplications"
-      @applied="refreshAll"
-    />
+      @applied="loadData" />
 
-    <StudentApplications
-      v-else-if="activeTab === 'applications'"
-      :my-applications="myApplications"
-    />
+    <StudentApplications v-else-if="activeTab === 'applications'" 
+      :my-applications="myApplications" />
   </div>
 </template>

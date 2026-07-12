@@ -146,7 +146,7 @@ function badgeClass(status) {
         </table>
       </div>
     </div>
-
+    <!-- Popup model to schedule interview -->
     <div v-if="showScheduleModal" class="modal d-block" tabindex="-1" style="background: rgba(0,0,0,0.5)">
       <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0">

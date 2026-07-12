@@ -126,7 +126,7 @@ class PlacementDriveApi(Resource):
         return make_response(jsonify({
             "message": "Placement drive created successfully",}), 201)
     
-
+# get the list of all placement drives created earlier
 class PlacementDriveListApi(Resource):
 
     @auth_token_required
@@ -161,7 +161,7 @@ class PlacementDriveListApi(Resource):
             ]
         }), 200)
     
-
+# api to edit an existing placement drive details
 class PlacementDriveUpdateApi(Resource):
 
     @auth_token_required
@@ -196,7 +196,7 @@ class PlacementDriveUpdateApi(Resource):
             "message": "Placement drive updated successfully"
         }, 200
     
-
+# api to get the apllicant for your company
 class CompanyApplicantsApi(Resource):
     @auth_token_required
     @roles_required("company")
@@ -233,7 +233,8 @@ class CompanyApplicantsApi(Resource):
         return {
             "applicants": applicants
         }, 200
-    
+
+# api to update the placement drive status   
 class PlacementDriveStatusApi(Resource):
 
     @auth_token_required
@@ -273,7 +274,9 @@ class PlacementDriveStatusApi(Resource):
         return {
             "message": "Drive status updated successfully"
         }, 200
-    
+
+
+# api to update application status for an applicant
 class ApplicationStatusApi(Resource):
 
     @auth_token_required
@@ -338,6 +341,7 @@ class ApplicationStatusApi(Resource):
         }, 200
     
 
+# api to schedule interview for an applicant
 class ScheduleInterviewApi(Resource):
 
     @auth_token_required
@@ -443,7 +447,8 @@ class ScheduleInterviewApi(Resource):
         return {
             "message": "Interview scheduled successfully"
         }, 201
-    
+
+# api to get the student resume    
 class ResumeApi(Resource):
     def get(self, filename):
         file_path = os.path.join(

@@ -73,10 +73,12 @@ from controllers.student_apis import (StudentProfileApi,
                                       ActivePlacementDrivesApi, 
                                       ApplyPlacementDriveApi,
                                       StudentApplicationsApi,
+                                      StudentCompaniesApi,
                                       StudentApplicationReport,
                                       ExportStatusApi,
                                       DownloadStudentCSV) 
 api.add_resource(StudentProfileApi, '/student/profile')
+api.add_resource(StudentCompaniesApi,'/student/companies')
 api.add_resource(ActivePlacementDrivesApi, '/student/drives')
 api.add_resource(ApplyPlacementDriveApi, '/student/apply/<int:drive_id>')
 api.add_resource(StudentApplicationsApi, '/student/applications')

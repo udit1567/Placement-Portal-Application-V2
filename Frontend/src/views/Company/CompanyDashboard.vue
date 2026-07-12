@@ -7,7 +7,6 @@ import CompanyOverview from "./CompanyOverview.vue"
 import CompanyProfile from "./CompanyProfile.vue"
 import CompanyDrives from "./CompanyDrives.vue"
 import CompanyApplicants from "./CompanyApplicants.vue"
-import CompanySettings from "./CompanySettings.vue"
 import CompanyInterviews from "./CompanyInterviews.vue"
 import CompanyPlacements from "./CompanyPlacements.vue"
 
@@ -168,12 +167,8 @@ function badgeClass(status) {
       v-else-if="activeTab === 'placements'"
       :company-applicants="companyApplicants"
     />
-
-    <CompanySettings
-      v-else-if="activeTab === 'settings'"
-    />
   </div>
-
+  <!-- Popup model to review applicant profile -->
   <div v-if="activeReviewApplicant" class="modal d-block" tabindex="-1" style="background: rgba(0,0,0,0.5)">
     <div class="modal-dialog modal-dialog-centered" :class="isViewingResume ? 'modal-xl' : 'modal-md'">
       <div class="modal-content border-0">

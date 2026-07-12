@@ -10,7 +10,7 @@ import AdminApplications from "./AdminApplications.vue"
 import AdminReports from "./AdminReports.vue"
 
 const token = localStorage.getItem("token")
-
+// stats shown on the top of the UI in Boxes total-student/total-companies 
 const stats = ref({
   studentsCount: 0,
   companiesCount: 0,
@@ -256,68 +256,42 @@ async function updateCompanyStatus(id, status) {
 
 <template>
   <div class="container-fluid py-4">
-    <AdminOverview
-      v-if="activeTab === 'dashboard'"
-      :stats="stats"
-      :pending-companies="pendingCompanies"
-      :pending-drives="pendingDrives"
-      @update-company-status="updateCompanyStatus"
-      @update-drive-status="updateDriveStatus"
-      @view-company="viewCompanyDetails"
-      @view-drive="viewDriveDetails"
-    />
+    <AdminOverview v-if="activeTab === 'dashboard'" :stats="stats" :pending-companies="pendingCompanies"
+      :pending-drives="pendingDrives" @update-company-status="updateCompanyStatus"
+      @update-drive-status="updateDriveStatus" @view-company="viewCompanyDetails" @view-drive="viewDriveDetails" />
 
-    <AdminStudents
-      v-else-if="activeTab === 'students'"
-      :students="students"
-      @update-student-status="updateStudentStatus"
-      @view-student="viewStudentDetails"
-    />
+    <AdminStudents v-else-if="activeTab === 'students'" :students="students"
+      @update-student-status="updateStudentStatus" @view-student="viewStudentDetails" />
 
-    <AdminCompanies
-      v-else-if="activeTab === 'companies'"
-      :companies="companies"
-      @update-company-status="updateCompanyStatus"
-      @view-company="viewCompanyDetails"
-    />
+    <AdminCompanies v-else-if="activeTab === 'companies'" :companies="companies"
+      @update-company-status="updateCompanyStatus" @view-company="viewCompanyDetails" />
 
-    <AdminDrives
-      v-else-if="activeTab === 'drives'"
-      :drives="drives"
-      @update-drive-status="updateDriveStatus"
-    />
+    <AdminDrives v-else-if="activeTab === 'drives'" :drives="drives" @update-drive-status="updateDriveStatus" />
 
-    <AdminApplications
-      v-else-if="activeTab === 'applications'"
-      :applications="applications"
-    />
+    <AdminApplications v-else-if="activeTab === 'applications'" :applications="applications" />
 
-    <AdminReports
-      v-else-if="activeTab === 'reports'"
-      :stats="stats"
-      :reports-data="reportsData"
-    />
-
-    <AdminSettings
-      v-else-if="activeTab === 'settings'"
-    />
+    <AdminReports v-else-if="activeTab === 'reports'" :stats="stats" :reports-data="reportsData" />
   </div>
 
+
+  <!-- Popup modal to review Student details -->
   <div v-if="activeReviewStudent" class="modal d-block" tabindex="-1" style="background: rgba(0,0,0,0.5)">
     <div class="modal-dialog modal-dialog-centered" :class="isViewingStudentResume ? 'modal-xl' : 'modal-md'">
       <div class="modal-content border-0">
         <div class="modal-header bg-light border-0 d-flex justify-content-between align-items-center">
           <div class="d-flex align-items-center gap-2">
-            <button v-if="isViewingStudentResume" class="btn btn-secondary btn-sm" @click="isViewingStudentResume = false">
+            <button v-if="isViewingStudentResume" class="btn btn-secondary btn-sm"
+              @click="isViewingStudentResume = false">
               <i class="bi bi-arrow-left"></i> Back
             </button>
             <h5 class="modal-title fw-bold mb-0">
               {{ isViewingStudentResume ? 'Resume: ' : 'Student Details: ' }}{{ activeReviewStudent.name }}
             </h5>
           </div>
-          <button type="button" class="btn-close" @click="activeReviewStudent = null; isViewingStudentResume = false"></button>
+          <button type="button" class="btn-close"
+            @click="activeReviewStudent = null; isViewingStudentResume = false"></button>
         </div>
-        
+
         <div class="modal-body p-4">
           <div v-if="!isViewingStudentResume">
             <p><b>Name:</b> {{ activeReviewStudent.name }}</p>
@@ -326,14 +300,16 @@ async function updateCompanyStatus(id, status) {
             <p><b>Graduation Year:</b> {{ activeReviewStudent.graduationYear || 'N/A' }}</p>
             <p><b>Phone:</b> {{ activeReviewStudent.phone || 'N/A' }}</p>
             <p><b>Email:</b> {{ activeReviewStudent.email || 'N/A' }}</p>
-            <p><b>Status:</b> 
+            <p><b>Status:</b>
               <span :class="activeReviewStudent.status === 'Active' ? 'badge bg-success' : 'badge bg-danger'">
                 {{ activeReviewStudent.status }}
               </span>
             </p>
 
             <h6 class="fw-bold mt-4 mb-3">Resume</h6>
-            <button v-if="activeReviewStudent.resumeUrl" class="btn btn-primary w-100 py-3 d-flex align-items-center justify-content-center gap-2" @click="isViewingStudentResume = true">
+            <button v-if="activeReviewStudent.resumeUrl"
+              class="btn btn-primary w-100 py-3 d-flex align-items-center justify-content-center gap-2"
+              @click="isViewingStudentResume = true">
               <i class="bi bi-file-pdf fs-4"></i> View Resume Fullscreen
             </button>
             <p v-else class="text-muted text-center py-2">No resume uploaded by student.</p>
@@ -346,8 +322,9 @@ async function updateCompanyStatus(id, status) {
         </div>
 
         <div class="modal-footer border-0 bg-light d-flex justify-content-between">
-          <button type="button" class="btn btn-secondary" @click="activeReviewStudent = null; isViewingStudentResume = false">Close</button>
-          
+          <button type="button" class="btn btn-secondary"
+            @click="activeReviewStudent = null; isViewingStudentResume = false">Close</button>
+
           <button class="btn btn-sm" :class="activeReviewStudent.status === 'Active' ? 'btn-danger' : 'btn-success'"
             @click="updateStudentStatus(activeReviewStudent.id, activeReviewStudent.status === 'Active' ? 'Blocked' : 'Active')">
             {{ activeReviewStudent.status === 'Active' ? 'Block Student' : 'Unblock Student' }}
@@ -357,6 +334,8 @@ async function updateCompanyStatus(id, status) {
     </div>
   </div>
 
+
+  <!-- Popup modal to review Company details to approve it -->
   <div v-if="activeReviewCompany" class="modal d-block" tabindex="-1" style="background: rgba(0,0,0,0.5)">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content border-0">
@@ -367,20 +346,22 @@ async function updateCompanyStatus(id, status) {
         <div class="modal-body p-4">
           <p><b>Name:</b> {{ activeReviewCompany.name }}</p>
           <p><b>Industry:</b> {{ activeReviewCompany.industry || 'N/A' }}</p>
-          <p><b>Website:</b> 
-            <a v-if="activeReviewCompany.website" :href="activeReviewCompany.website.startsWith('http') ? activeReviewCompany.website : 'http://' + activeReviewCompany.website" target="_blank">
+          <p><b>Website:</b>
+            <a v-if="activeReviewCompany.website"
+              :href="activeReviewCompany.website.startsWith('http') ? activeReviewCompany.website : 'http://' + activeReviewCompany.website"
+              target="_blank">
               {{ activeReviewCompany.website }}
             </a>
             <span v-else>N/A</span>
           </p>
           <p><b>Phone:</b> {{ activeReviewCompany.phone || 'N/A' }}</p>
           <p><b>Created At:</b> {{ activeReviewCompany.created_at || 'N/A' }}</p>
-          <p><b>Status:</b> 
+          <p><b>Status:</b>
             <span :class="activeReviewCompany.status === 'Approved' ? 'badge bg-success' : 'badge bg-danger'">
               {{ activeReviewCompany.status }}
             </span>
           </p>
-          
+
           <h6 class="fw-bold mt-4 mb-2">Description</h6>
           <p class="text-secondary bg-light p-3 rounded" style="white-space: pre-wrap;">
             {{ activeReviewCompany.description || 'No description provided.' }}
@@ -388,7 +369,7 @@ async function updateCompanyStatus(id, status) {
         </div>
         <div class="modal-footer border-0 bg-light d-flex justify-content-between">
           <button type="button" class="btn btn-secondary" @click="activeReviewCompany = null">Close</button>
-          
+
           <button class="btn btn-sm" :class="activeReviewCompany.status === 'Approved' ? 'btn-danger' : 'btn-success'"
             @click="updateCompanyStatus(activeReviewCompany.id, activeReviewCompany.status === 'Approved' ? 'Blocked' : 'Approved')">
             {{ activeReviewCompany.status === 'Approved' ? 'Block Company' : 'Approve Company' }}
@@ -397,7 +378,7 @@ async function updateCompanyStatus(id, status) {
       </div>
     </div>
   </div>
-
+  <!-- Popup modal to review Drive details details -->
   <div v-if="activeReviewDrive" class="modal d-block" tabindex="-1" style="background: rgba(0,0,0,0.5)">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content border-0">
@@ -411,16 +392,17 @@ async function updateCompanyStatus(id, status) {
           <p><b>Salary Package:</b> {{ activeReviewDrive.package }}</p>
           <p><b>Location:</b> {{ activeReviewDrive.location || 'N/A' }}</p>
           <p><b>Minimum CGPA:</b> {{ activeReviewDrive.min_cgpa }}</p>
-          <p><b>Eligible Branches:</b> 
-            <span v-for="branch in activeReviewDrive.eligible_branches" :key="branch" class="badge bg-secondary-subtle text-secondary me-1">
+          <p><b>Eligible Branches:</b>
+            <span v-for="branch in activeReviewDrive.eligible_branches" :key="branch"
+              class="badge bg-secondary-subtle text-secondary me-1">
               {{ branch }}
             </span>
           </p>
           <p><b>Application Deadline:</b> {{ activeReviewDrive.deadline }}</p>
-          <p><b>Status:</b> 
+          <p><b>Status:</b>
             <span class="badge bg-warning text-dark">{{ activeReviewDrive.status }}</span>
           </p>
-          
+
           <h6 class="fw-bold mt-4 mb-2">Job Description</h6>
           <p class="text-secondary bg-light p-3 rounded" style="white-space: pre-wrap;">
             {{ activeReviewDrive.job_description || 'No description provided.' }}
@@ -428,10 +410,12 @@ async function updateCompanyStatus(id, status) {
         </div>
         <div class="modal-footer border-0 bg-light d-flex justify-content-between">
           <button type="button" class="btn btn-secondary" @click="activeReviewDrive = null">Close</button>
-          
+
           <div class="d-flex gap-2">
-            <button class="btn btn-success" @click="updateDriveStatus(activeReviewDrive.id, 'Active')">Approve Drive</button>
-            <button class="btn btn-danger" @click="updateDriveStatus(activeReviewDrive.id, 'Rejected')">Reject Drive</button>
+            <button class="btn btn-success" @click="updateDriveStatus(activeReviewDrive.id, 'Active')">Approve
+              Drive</button>
+            <button class="btn btn-danger" @click="updateDriveStatus(activeReviewDrive.id, 'Rejected')">Reject
+              Drive</button>
           </div>
         </div>
       </div>

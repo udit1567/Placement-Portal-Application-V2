@@ -5,7 +5,7 @@ defineProps({
     required: true
   },
   approvedCompanies: {
-    type: Array,
+    type: Number,
     required: true
   },
   myApplications: {
@@ -58,7 +58,7 @@ function badgeClass(status) {
     <div class="row g-4 mb-4">
       <div class="col-md-3">
         <div class="card stat-card shadow-sm border-0 bg-white">
-          <h2 class="fw-bold text-dark">{{ approvedCompanies.length }}</h2>
+          <h2 class="fw-bold text-dark">{{ approvedCompanies }}</h2>
           <span class="text-muted">Total Companies</span>
         </div>
       </div>

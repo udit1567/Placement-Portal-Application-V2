@@ -4,6 +4,7 @@ from flask_security import utils, auth_token_required, roles_required
 from controllers.database import db
 from controllers.models import *
 from controllers.cache import cache
+from sqlalchemy import func
 import os
 
 
@@ -285,7 +286,9 @@ class AdminReportsApi(Resource):
         total_students = Student.query.count()
         total_companies = Company.query.filter_by(status="Approved").count()
         total_drives = PlacementDrive.query.count()
-        total_placements = Placement.query.count()
+
+        # Unique placed students
+        total_placements = Placement.query.with_entities(Placement.student_id).distinct().count()
 
         placement_rate = (
             round((total_placements / total_students) * 100, 2)
@@ -294,17 +297,19 @@ class AdminReportsApi(Resource):
 
         department_stats = []
 
-        branches = db.session.query(Student.branch).distinct().all()
+        branches = Student.query.with_entities(Student.branch).distinct().all()
 
         for (branch,) in branches:
 
             total = Student.query.filter_by(branch=branch).count()
 
             placed = (
-                db.session.query(Placement)
+                db.session.query(
+                    func.count(func.distinct(Placement.student_id))
+                )
                 .join(Student, Placement.student_id == Student.id)
                 .filter(Student.branch == branch)
-                .count()
+                .scalar()
             )
 
             department_stats.append({
@@ -338,10 +343,10 @@ class AdminStatsApi(Resource):
         ).count()
 
         active_drives_count = PlacementDrive.query.filter_by(
-            status="Upcoming"
+            status="Active"
         ).count()
 
-        placed_students_count = Placement.query.count()
+        placed_students_count = Placement.query.with_entities(Placement.student_id).distinct().count()
 
         return make_response(jsonify({
             "studentsCount": students_count,
