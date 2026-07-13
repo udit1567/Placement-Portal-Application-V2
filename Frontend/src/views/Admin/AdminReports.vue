@@ -1,16 +1,7 @@
 <script setup>
 import { computed } from "vue"
 import { Bar, Doughnut } from 'vue-chartjs'
-import {
-  Chart as ChartJS,
-  Title,
-  Tooltip,
-  Legend,
-  BarElement,
-  CategoryScale,
-  LinearScale,
-  ArcElement
-} from 'chart.js'
+import {Chart as ChartJS,Title,Tooltip,Legend,BarElement,CategoryScale,LinearScale,ArcElement} from 'chart.js'
 
 ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale, ArcElement)
 
@@ -29,7 +20,7 @@ const doughnutData = computed(() => {
   const placed = props.stats.placedStudentsCount || 0
   const total = props.stats.studentsCount || 0
   const unplaced = Math.max(0, total - placed)
-  
+
   return {
     labels: ['Placed Students', 'Unplaced Students'],
     datasets: [
@@ -63,7 +54,7 @@ const barData = computed(() => {
   const labels = departments.map(d => d.branch)
   const placedData = departments.map(d => d.placed)
   const totalData = departments.map(d => d.students)
-  
+
   return {
     labels,
     datasets: [
@@ -143,7 +134,7 @@ const barOptions = {
           <h5 class="fw-bold text-dark mb-2 text-center">
             Overall Student Placement Rate
           </h5>
-          
+
           <div class="display-3 fw-bold text-success text-center mb-3">
             {{ reportsData.overall?.placement_rate ?? 0 }}%
           </div>

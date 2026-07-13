@@ -334,6 +334,7 @@ class AdminReportsApi(Resource):
 class AdminStatsApi(Resource):
     @auth_token_required
     @roles_required("admin")
+    @cache.cached(timeout=30)
     def get(self):
 
         students_count = Student.query.count()

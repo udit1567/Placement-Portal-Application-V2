@@ -49,7 +49,7 @@ function badgeClass(status) {
               <td>{{ app.driveTitle }}</td>
               <td>{{ app.appliedDate}}</td>
               <td>
-                <span :class="badgeClass(app.status)">Hired / Selected</span>
+                <span :class="badgeClass(app.status)">Hired</span>
               </td>
             </tr>
             <tr v-if="placedApplicants.length === 0">

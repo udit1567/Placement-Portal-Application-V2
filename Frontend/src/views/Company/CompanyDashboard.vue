@@ -208,28 +208,16 @@ function badgeClass(status) {
         </div>
         <div class="modal-footer border-0 bg-light d-flex justify-content-between">
           <button type="button" class="btn btn-secondary" @click="activeReviewApplicant = null; isViewingResume = false">Close</button>
-          
-          <div class="d-flex gap-2" v-if="activeTab === 'applicants'">
-            <button class="btn btn-warning btn-sm text-dark"
-              @click="changeApplicantStatus(activeReviewApplicant.id, 'Shortlisted')">Shortlist</button>
-            <button class="btn btn-danger btn-sm"
-              @click="changeApplicantStatus(activeReviewApplicant.id, 'Rejected')">Reject</button>
-          </div>
+        
 
-          <div class="d-flex gap-2" v-else-if="activeTab === 'interviews'">
-            <button class="btn btn-success btn-sm"
-              @click="changeApplicantStatus(activeReviewApplicant.id, 'Selected')">Hire</button>
-            <button class="btn btn-danger btn-sm"
-              @click="changeApplicantStatus(activeReviewApplicant.id, 'Rejected')">Reject</button>
+          <div class="d-flex gap-2" v-if="activeTab === 'interviews'">
+            <button class="btn btn-success btn-sm" @click="changeApplicantStatus(activeReviewApplicant.id, 'Selected')">Hire</button>
+            <button class="btn btn-danger btn-sm" @click="changeApplicantStatus(activeReviewApplicant.id, 'Rejected')">Reject</button>
           </div>
           
           <div class="d-flex gap-2" v-else>
-            <button class="btn btn-warning btn-sm text-dark"
-              @click="changeApplicantStatus(activeReviewApplicant.id, 'Shortlisted')">Shortlist</button>
-            <button class="btn btn-success btn-sm"
-              @click="changeApplicantStatus(activeReviewApplicant.id, 'Selected')">Hire</button>
-            <button class="btn btn-danger btn-sm"
-              @click="changeApplicantStatus(activeReviewApplicant.id, 'Rejected')">Reject</button>
+            <button class="btn btn-warning btn-sm text-dark" @click="changeApplicantStatus(activeReviewApplicant.id, 'Shortlisted')">Shortlist</button>
+            <button class="btn btn-danger btn-sm" @click="changeApplicantStatus(activeReviewApplicant.id, 'Rejected')">Reject</button>
           </div>
         </div>
       </div>
