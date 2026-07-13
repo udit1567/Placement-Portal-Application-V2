@@ -26,13 +26,13 @@ const profileForm = ref({
 function syncProfile() {
   if (props.studentProfile) {
     profileForm.value = {
-      name: props.studentProfile.name || "",
-      email: props.studentProfile.email || "",
-      phone: props.studentProfile.phone || "",
-      branch: props.studentProfile.branch || "",
-      cgpa: props.studentProfile.cgpa || 0,
-      graduationYear: props.studentProfile.graduationYear || 2026,
-      resumeName: props.studentProfile.resumeName || "",
+      name: props.studentProfile.name,
+      email: props.studentProfile.email,
+      phone: props.studentProfile.phone,
+      branch: props.studentProfile.branch,
+      cgpa: props.studentProfile.cgpa,
+      graduationYear: props.studentProfile.graduationYear,
+      resumeName: props.studentProfile.resumeName,
       resumeFile: null
     }
   }

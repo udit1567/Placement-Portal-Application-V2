@@ -101,6 +101,7 @@ function badgeClass(status) {
 
 <template>
   <div>
+    <!-- table to schedule and see the applcant who are shortlisted and interview need to be assigned -->
     <h3 class="fw-bold mb-4">Interview Scheduling</h3>
 
     <div class="card shadow-sm border-0 bg-white p-4">

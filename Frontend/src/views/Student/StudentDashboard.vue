@@ -19,7 +19,7 @@ const selectedCount = computed(() => {
 })
 
 const upcomingDrivesCount = computed(() => {
-  return drivesList.value.filter(d => d.status === "Upcoming").length
+  return drivesList.value.filter(d => d.status === "Active").length
 })
 
 async function loadData() {

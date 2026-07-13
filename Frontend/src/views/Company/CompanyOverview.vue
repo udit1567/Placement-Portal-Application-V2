@@ -18,14 +18,16 @@ const props = defineProps({
 
 const emit = defineEmits(['reviewApplicant', 'createDrive'])
 
+// filter active or Upcoming drives
 const activeCompanyDrives = computed(() => {
   return props.companyDrives.filter(d => d.status === "Upcoming" || d.status === "Active")
 })
 
+// filtering recent applicants
 const recentApplicants = computed(() => {
   return props.companyApplicants.filter(app => app.status === "Applied").slice(0, 5)
 })
-
+//  counting number of studnets with statis = selected
 const hiredCount = computed(() => {
   return props.companyApplicants.filter(app => app.status === "Selected").length
 })

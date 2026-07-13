@@ -168,7 +168,9 @@ function badgeClass(status) {
       :company-applicants="companyApplicants"
     />
   </div>
+
   <!-- Popup model to review applicant profile -->
+   
   <div v-if="activeReviewApplicant" class="modal d-block" tabindex="-1" style="background: rgba(0,0,0,0.5)">
     <div class="modal-dialog modal-dialog-centered" :class="isViewingResume ? 'modal-xl' : 'modal-md'">
       <div class="modal-content border-0">

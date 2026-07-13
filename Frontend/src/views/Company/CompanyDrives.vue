@@ -35,34 +35,23 @@ const editForm = ref({
   deadline: ""
 })
 
-function getDescriptionText(desc) {
-  if (!desc) return ""
-  try {
-    const parsed = JSON.parse(desc)
-    return parsed.description || desc
-  } catch {
-    return desc
-  }
-}
 
 function openEditModal(drive) {
   editingDrive.value = drive
 
-  let branches = drive.eligible_branches || drive.branchCriteria || drive.branch || ""
+  let branches = drive.eligible_branches
   if (Array.isArray(branches)) {
     branches = branches.join(", ")
   }
 
-  const descText = getDescriptionText(drive.job_description || drive.description)
-
   editForm.value = {
-    job_title: drive.job_title || drive.name || "",
-    job_description: descText,
+    job_title: drive.job_title,
+    job_description: drive.job_description,
     eligible_branches: branches,
-    min_cgpa: drive.min_cgpa || drive.cgpaCriteria || "",
-    package: drive.package || drive.salary || "",
-    location: drive.location || "",
-    deadline: drive.deadline || ""
+    min_cgpa: drive.min_cgpa,
+    package: drive.package,
+    location: drive.location,
+    deadline: drive.deadline
   }
   showEditModal.value = true
 }
@@ -76,13 +65,13 @@ async function submitDrive() {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        name: driveForm.value.job_title,
-        job: driveForm.value.job_title,
+        job_title: driveForm.value.job_title,
         location: driveForm.value.location,
-        salary: driveForm.value.package,
-        cgpaCriteria: driveForm.value.min_cgpa,
-        branchCriteria: driveForm.value.eligible_branches,
-        description: driveForm.value.job_description
+        package: driveForm.value.package,
+        min_cgpa: driveForm.value.min_cgpa,
+        eligible_branches: driveForm.value.eligible_branches,
+        job_description: driveForm.value.job_description,
+        deadline: driveForm.value.deadline
       })
     })
 
@@ -115,10 +104,7 @@ async function submitDrive() {
 async function updateDrive() {
   if (!editingDrive.value) return
 
-  const branchesArray = editForm.value.eligible_branches
-    .split(",")
-    .map(b => b.trim())
-    .filter(Boolean)
+  const branchesArray = editForm.value.eligible_branches.split(",").map(b => b.trim()).filter(Boolean)
 
   try {
     const res = await fetch(`http://127.0.0.1:5000/api/company/drives/${editingDrive.value.id}`, {
@@ -129,7 +115,7 @@ async function updateDrive() {
       },
       body: JSON.stringify({
         job_title: editForm.value.job_title,
-        description: editForm.value.job_description,
+        job_description: editForm.value.job_description,
         eligible_branches: editForm.value.eligible_branches,
         min_cgpa: editForm.value.min_cgpa,
         package: editForm.value.package,
@@ -198,6 +184,9 @@ function badgeClass(status) {
 
 <template>
   <div>
+
+    <!-- form to post a new placement drive -->
+
     <h3 class="fw-bold mb-4">Manage Placement Drives</h3>
 
     <div class="card shadow-sm border-0 bg-white p-4 mb-4">
@@ -250,7 +239,7 @@ function badgeClass(status) {
 
           <div class="col-12 text-end">
             <button type="submit" class="btn btn-success">
-              <i class="bi bi-send-fill me-2"></i>
+              <i class="bi me-2"></i>
               Post Placement Drive
             </button>
           </div>
@@ -258,7 +247,8 @@ function badgeClass(status) {
       </form>
     </div>
 
-    <!-- Active/All Placement Drives Table -->
+    <!-- Displat Active/All Placement Drives Table -->
+
     <div class="card shadow-sm border-0 bg-white p-4">
       <h5 class="fw-bold mb-3 text-dark">Active Placement Drives</h5>
       <div class="table-responsive">
@@ -269,16 +259,20 @@ function badgeClass(status) {
               <th>Location</th>
               <th>Salary</th>
               <th>Min CGPA</th>
+              <th>Created at</th>
+              <th>Deadline</th>
               <th>Status</th>
               <th>Action</th>
             </tr>
           </thead>
           <tbody>
             <tr v-for="drive in companyDrives" :key="drive.id">
-              <td><strong>{{ drive.job_title || drive.name }}</strong></td>
+              <td><strong>{{ drive.job_title}}</strong></td>
               <td>{{ drive.location }}</td>
-              <td>{{ drive.package || drive.salary }}</td>
-              <td>{{ drive.min_cgpa || drive.cgpaCriteria }}</td>
+              <td>{{ drive.package}}</td>
+              <td>{{ drive.min_cgpa}}</td>
+              <td>{{ drive.created_at }}</td>
+              <td>{{ drive.deadline}}</td>
               <td>
                 <span :class="badgeClass(drive.status)">{{ drive.status }}</span>
               </td>
@@ -318,7 +312,8 @@ function badgeClass(status) {
       </div>
     </div>
 
-
+    <!-- Popup model to edit an existing Placement drive which has been already created -->
+     
     <div v-if="showEditModal" class="modal d-block" tabindex="-1" style="background: rgba(0,0,0,0.5)">
       <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content border-0">

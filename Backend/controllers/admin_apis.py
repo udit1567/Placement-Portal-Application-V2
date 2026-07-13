@@ -65,7 +65,7 @@ class PendingCompaniesApi(Resource):
     
 
 # Api to get all companies for Admin
-class GetCompaniesApi(Resource):
+class AdminGetCompaniesApi(Resource):
     @auth_token_required
     @roles_required("admin")
     def get(self):
@@ -90,7 +90,7 @@ class GetCompaniesApi(Resource):
         }), 200)
     
 # Api to get all students for Admin   
-class GetStudentsApi(Resource):
+class AdminGetStudentsApi(Resource):
     @auth_token_required
     @roles_required("admin")
     def get(self):
@@ -116,7 +116,7 @@ class GetStudentsApi(Resource):
         }), 200)
     
 # Api to update company status {"Pending", "Approved", "Rejected", "Blocked"} by Admin
-class CompanyStatusApi(Resource):
+class AdminCompanyStatusApi(Resource):
     @auth_token_required
     @roles_required("admin")
     def put(self, company_id):
@@ -141,7 +141,7 @@ class CompanyStatusApi(Resource):
         }, 200
     
 # Api to update student status {"Active", "Blocked"} by Admin
-class StudentStatusApi(Resource):
+class AdminStudentStatusApi(Resource):
     @auth_token_required
     @roles_required("admin")
     def put(self, student_id):

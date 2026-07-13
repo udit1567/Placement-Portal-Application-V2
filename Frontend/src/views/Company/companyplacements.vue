@@ -8,7 +8,7 @@ const props = defineProps({
   }
 })
 
-// Filter for Selected (Placed) candidates
+// Filter for Selected candidates
 const placedApplicants = computed(() => {
   return props.companyApplicants.filter(app => app.status === "Selected")
 })
@@ -25,6 +25,7 @@ function badgeClass(status) {
 
 <template>
   <div>
+    <!-- table to show the applicant who are selected -->
     <h3 class="fw-bold mb-4">Placements & Hired Candidates</h3>
 
     <div class="card shadow-sm border-0 bg-white p-4">
@@ -46,7 +47,7 @@ function badgeClass(status) {
               <td>{{ app.branch }}</td>
               <td>{{ app.cgpa }}</td>
               <td>{{ app.driveTitle }}</td>
-              <td>{{ app.appliedDate || 'Recent' }}</td>
+              <td>{{ app.appliedDate}}</td>
               <td>
                 <span :class="badgeClass(app.status)">Hired / Selected</span>
               </td>

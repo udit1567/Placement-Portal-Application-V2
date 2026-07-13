@@ -17,6 +17,7 @@ const emit = defineEmits(['reviewApplicant'])
 const applicantSearch = ref("")
 const selectedDriveFilter = ref("")
 
+// filter applicants on basis of student-name or cgpa or even by drive-title
 const filteredApplicants = computed(() => {
   return props.companyApplicants.filter(app => {
     const search = applicantSearch.value.toLowerCase()
@@ -61,6 +62,7 @@ function badgeClass(status) {
 
 <template>
   <div>
+    <!-- Table to review all the applicants appplied to placement drives -->
     <h3 class="fw-bold mb-4">Applicants & Review</h3>
 
     <div class="card shadow-sm border-0 bg-white p-4">

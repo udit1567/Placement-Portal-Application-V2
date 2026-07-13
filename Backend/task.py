@@ -4,18 +4,14 @@ from mail import send_email
 from datetime import datetime,timedelta
 import time
 from controllers.database import db
-from controllers.models import (
-    Role,
-    Student,
-    Company,
-    PlacementDrive,
-    Application,
-    User,
-    Placement
-)
+from controllers.models import *
+from datetime import datetime
 import os
 import csv
 
+
+
+# automated backend job to daily remainder to the eligible students
 @celery_app.task(name="send_remainder_email")
 def send_remainder_email():
 
@@ -28,15 +24,14 @@ def send_remainder_email():
 
         company = Company.query.get(drive.company_id)
 
-        eligible_branches = [
-            branch.strip().lower()
-            for branch in drive.eligible_branches.split(",")
-        ]
+        eligible_branches = []
+
+        for branch in drive.eligible_branches.split(","):
+            eligible_branches.append(branch.strip().lower())
 
         students = Student.query.filter(
             Student.cgpa >= drive.min_cgpa,
-            Student.status == "Active"
-        ).all()
+            Student.status == "Active").all()
 
         for student in students:
 
@@ -47,8 +42,7 @@ def send_remainder_email():
 
             already_applied = Application.query.filter_by(
                 student_id=student.id,
-                drive_id=drive.id,
-            ).first()
+                drive_id=drive.id,).first()
 
             if already_applied:
                 continue
@@ -90,8 +84,7 @@ def send_remainder_email():
                     student.user.email,
                     f"Reminder: {company.name} - {drive.job_title}",
                     html,
-                    html=True,
-                )
+                    html=True,)
 
                 reminder_count += 1
                 print("Email sent")
@@ -103,8 +96,8 @@ def send_remainder_email():
 
 
 
-from datetime import datetime
 
+# automated backend job to send monthly repot to the admin via mail
 @celery_app.task(name="send_monthly_report_email")
 def send_monthly_report_email():
 
@@ -124,43 +117,33 @@ def send_monthly_report_email():
 
     drives_conducted = PlacementDrive.query.filter(
         PlacementDrive.created_at >= start_of_month,
-        PlacementDrive.created_at < next_month
-    ).count()
+        PlacementDrive.created_at < next_month).count()
 
     total_applications = Application.query.filter(
         Application.applied_at >= start_of_month,
-        Application.applied_at < next_month
-    ).count()
+        Application.applied_at < next_month).count()
 
     total_placements = db.session.query(
-    func.count(func.distinct(Placement.student_id))
-    ).filter(
+    func.count(func.distinct(Placement.student_id))).filter(
         Placement.created_at >= start_of_month,
-        Placement.created_at < next_month
-    ).scalar()
+        Placement.created_at < next_month).scalar()
 
     average_package = db.session.query(
-        func.avg(Placement.salary)
-    ).filter(
+        func.avg(Placement.salary)).filter(
         Placement.created_at >= start_of_month,
-        Placement.created_at < next_month
-    ).scalar()
+        Placement.created_at < next_month).scalar()
 
     average_package = round(average_package, 2) if average_package else 0
 
     highest_package = db.session.query(
-        func.max(Placement.salary)
-    ).filter(
+        func.max(Placement.salary)).filter(
         Placement.created_at >= start_of_month,
-        Placement.created_at < next_month
-    ).scalar()
+        Placement.created_at < next_month).scalar()
 
     highest_package = round(highest_package, 2) if highest_package else 0
 
-    placement_rate = (
-        round((total_placements / total_students) * 100, 2)
-        if total_students > 0 else 0
-    )
+    placement_rate = (round((total_placements / total_students) * 100, 2)if total_students > 0 else 0)
+
     # HTML Report
     html = f"""
     <html>
@@ -245,11 +228,14 @@ def send_monthly_report_email():
     return "Monthly report email sent successfully."
 
 
+
+# user triggered job (Student trigger it from dashbaord to get the csv export of application history)
 @celery_app.task(name="student_application_csv")
 def export_student_applications_csv(user_id):
 
     student = Student.query.filter_by(user_id=user_id).first()
-    time.sleep(10)  # Simulate a delay for demonstration purposes
+    time.sleep(5)      # Demo delay
+
     if not student:
         return {"status": "FAILED"}
 
@@ -273,7 +259,9 @@ def export_student_applications_csv(user_id):
         writer.writerow([
             "Student ID",
             "Company Name",
-            "Drive Title",
+            "Job Title",
+            "Location",
+            "Package",
             "Application Status",
             "Applied Date"
         ])
@@ -284,11 +272,37 @@ def export_student_applications_csv(user_id):
                 student.id,
                 app.drive.company.name,
                 app.drive.job_title,
+                app.drive.location,
+                app.drive.package,
                 app.status,
-                app.applied_at.strftime("%d-%m-%Y")
+                app.applied_at.strftime("%d %b %Y, %I:%M %p")
             ])
+
+
+    # Sending email with CSV
+    user = User.query.get(user_id)
+
+    if user:
+
+        body = f"""
+                Hello {student.full_name},
+
+                Your placement application export has been completed successfully.
+
+                The CSV file containing your application history is attached to this email.
+
+                Regards,
+                Placement Portal
+                """
+
+        send_email(
+            from_email="placementportal@gmail.com",
+            to_email=user.email,
+            subject="Placement Application CSV Export",
+            body=body,
+            attachment_path=filename)
 
     return {
         "status": "SUCCESS",
         "filename": filename
-    }  
+    }

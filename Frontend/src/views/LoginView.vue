@@ -53,20 +53,9 @@ async function login() {
       return
     }
 
-    localStorage.setItem(
-      'token',
-      data.user.auth_token
-    )
-
-    localStorage.setItem(
-      'role',
-      data.user.role[0]
-    )
-
-    localStorage.setItem(
-      'email',
-      data.user.email
-    )
+    localStorage.setItem('token', data.user.auth_token)
+    localStorage.setItem('role', data.user.role[0])
+    localStorage.setItem('email', data.user.email)
 
     alert(data.message)
 
@@ -101,19 +90,12 @@ async function login() {
 
         <div class="form-group">
           <label for="email">Email Address</label>
-
           <input id="email" type="email" placeholder="Enter email" v-model="email" />
         </div>
 
-        <div class="form-group">
-          <label for="password">Password</label>
-
-          <input id="password" type="password" placeholder="Enter password" v-model="password"
-            @input="validatePassword" />
-
-          <p v-if="passwordError" class="error-text">
-            {{ passwordError }}
-          </p>
+        <div class="form-group"><label for="password">Password</label>
+          <input id="password" type="password" placeholder="Enter password" v-model="password"@input="validatePassword" />
+          <p v-if="passwordError" class="error-text">{{ passwordError }}</p>
         </div>
 
         <button type="submit" class="btn btn-primary" :disabled="loading">

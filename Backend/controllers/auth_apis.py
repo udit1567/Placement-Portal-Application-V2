@@ -80,7 +80,7 @@ class LogoutApi(Resource):
         return make_response(jsonify({'message': 'Logout successful'}), 200)
     
 
-
+# api to register a new student
 class StudentRegisterApi(Resource):
     def post(self):
         form = request.form
@@ -137,6 +137,7 @@ class StudentRegisterApi(Resource):
 
         return file_path
     
+#api to register a new company
 class CompanyRegisterApi(Resource):
     def post(self):
         data = request.get_json()
@@ -175,6 +176,4 @@ class CompanyRegisterApi(Resource):
         db.session.add(company)
         db.session.commit()
 
-        return {
-            "message": "Company registered successfully"
-        }, 201
+        return {"message": "Company registered successfully"}, 201

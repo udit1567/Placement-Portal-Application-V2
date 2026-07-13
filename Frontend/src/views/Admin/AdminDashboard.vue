@@ -10,7 +10,7 @@ import AdminApplications from "./AdminApplications.vue"
 import AdminReports from "./AdminReports.vue"
 
 const token = localStorage.getItem("token")
-// stats shown on the top of the UI in Boxes total-student/total-companies 
+// stats shown on the top of the UI in Boxes total-student or total-companies 
 const stats = ref({
   studentsCount: 0,
   companiesCount: 0,
@@ -103,7 +103,7 @@ async function loadData() {
 
     if (studentsRes.ok) {
       const data = await studentsRes.json()
-      students.value = data.students || data || []
+      students.value = data.students || []
     }
 
     const companiesRes = await fetch(
@@ -117,7 +117,7 @@ async function loadData() {
 
     if (companiesRes.ok) {
       const data = await companiesRes.json()
-      companies.value = data.companies || data || []
+      companies.value = data.companies || []
     }
 
     const drivesRes = await fetch(
@@ -131,7 +131,7 @@ async function loadData() {
 
     if (drivesRes.ok) {
       const data = await drivesRes.json()
-      drives.value = data.drives || data || []
+      drives.value = data.drives ||  []
     }
 
     const appsRes = await fetch(
@@ -145,7 +145,7 @@ async function loadData() {
 
     if (appsRes.ok) {
       const data = await appsRes.json()
-      applications.value = data.applications || data || []
+      applications.value = data.applications || []
     }
 
     const reportsRes = await fetch(
@@ -297,9 +297,9 @@ async function updateCompanyStatus(id, status) {
             <p><b>Name:</b> {{ activeReviewStudent.name }}</p>
             <p><b>Branch:</b> {{ activeReviewStudent.branch }}</p>
             <p><b>CGPA:</b> {{ activeReviewStudent.cgpa }}</p>
-            <p><b>Graduation Year:</b> {{ activeReviewStudent.graduationYear || 'N/A' }}</p>
-            <p><b>Phone:</b> {{ activeReviewStudent.phone || 'N/A' }}</p>
-            <p><b>Email:</b> {{ activeReviewStudent.email || 'N/A' }}</p>
+            <p><b>Graduation Year:</b> {{ activeReviewStudent.graduationYear}}</p>
+            <p><b>Phone:</b> {{ activeReviewStudent.phone}}</p>
+            <p><b>Email:</b> {{ activeReviewStudent.email}}</p>
             <p><b>Status:</b>
               <span :class="activeReviewStudent.status === 'Active' ? 'badge bg-success' : 'badge bg-danger'">
                 {{ activeReviewStudent.status }}
@@ -345,7 +345,7 @@ async function updateCompanyStatus(id, status) {
         </div>
         <div class="modal-body p-4">
           <p><b>Name:</b> {{ activeReviewCompany.name }}</p>
-          <p><b>Industry:</b> {{ activeReviewCompany.industry || 'N/A' }}</p>
+          <p><b>Industry:</b> {{ activeReviewCompany.industry}}</p>
           <p><b>Website:</b>
             <a v-if="activeReviewCompany.website"
               :href="activeReviewCompany.website.startsWith('http') ? activeReviewCompany.website : 'http://' + activeReviewCompany.website"
@@ -354,8 +354,8 @@ async function updateCompanyStatus(id, status) {
             </a>
             <span v-else>N/A</span>
           </p>
-          <p><b>Phone:</b> {{ activeReviewCompany.phone || 'N/A' }}</p>
-          <p><b>Created At:</b> {{ activeReviewCompany.created_at || 'N/A' }}</p>
+          <p><b>Phone:</b> {{ activeReviewCompany.phone}}</p>
+          <p><b>Created At:</b> {{ activeReviewCompany.created_at}}</p>
           <p><b>Status:</b>
             <span :class="activeReviewCompany.status === 'Approved' ? 'badge bg-success' : 'badge bg-danger'">
               {{ activeReviewCompany.status }}
@@ -390,7 +390,7 @@ async function updateCompanyStatus(id, status) {
           <p><b>Company:</b> {{ activeReviewDrive.company }}</p>
           <p><b>Job Title:</b> {{ activeReviewDrive.job_title }}</p>
           <p><b>Salary Package:</b> {{ activeReviewDrive.package }}</p>
-          <p><b>Location:</b> {{ activeReviewDrive.location || 'N/A' }}</p>
+          <p><b>Location:</b> {{ activeReviewDrive.location}}</p>
           <p><b>Minimum CGPA:</b> {{ activeReviewDrive.min_cgpa }}</p>
           <p><b>Eligible Branches:</b>
             <span v-for="branch in activeReviewDrive.eligible_branches" :key="branch"

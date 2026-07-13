@@ -8,6 +8,8 @@ from controllers.user_datastore import user_datastore
 from flask_cors import CORS
 from controllers.cache import cache
 cors = CORS()
+
+
 def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
@@ -48,10 +50,10 @@ api.add_resource(CompanyRegisterApi, '/companies/register')
 
 from controllers.admin_apis import (PendingPlacementDrivesApi,
                                     PendingCompaniesApi, 
-                                    GetCompaniesApi, 
-                                    GetStudentsApi,
-                                    CompanyStatusApi,
-                                    StudentStatusApi,
+                                    AdminGetCompaniesApi, 
+                                    AdminGetStudentsApi,
+                                    AdminCompanyStatusApi,
+                                    AdminStudentStatusApi,
                                     AdminPlacementDriveStatusApi,
                                     AdminPlacementDrives,
                                     AdminApplications,
@@ -59,10 +61,10 @@ from controllers.admin_apis import (PendingPlacementDrivesApi,
                                     AdminStatsApi)
 api.add_resource(PendingPlacementDrivesApi, '/admin/drives/pending')
 api.add_resource(PendingCompaniesApi, '/admin/companies/pending')
-api.add_resource(GetCompaniesApi, '/admin/companies')
-api.add_resource(GetStudentsApi, '/admin/students')
-api.add_resource(CompanyStatusApi, '/admin/companies/status/<int:company_id>')
-api.add_resource(StudentStatusApi, '/admin/students/status/<int:student_id>')
+api.add_resource(AdminGetCompaniesApi, '/admin/companies')
+api.add_resource(AdminGetStudentsApi, '/admin/students')
+api.add_resource(AdminCompanyStatusApi, '/admin/companies/status/<int:company_id>')
+api.add_resource(AdminStudentStatusApi, '/admin/students/status/<int:student_id>')
 api.add_resource(AdminPlacementDriveStatusApi, '/admin/drives/status/<int:drive_id>')
 api.add_resource(AdminPlacementDrives, '/admin/drives')
 api.add_resource(AdminApplications, '/admin/applications')
@@ -75,8 +77,7 @@ from controllers.student_apis import (StudentProfileApi,
                                       StudentApplicationsApi,
                                       StudentCompaniesApi,
                                       StudentApplicationReport,
-                                      ExportStatusApi,
-                                      DownloadStudentCSV) 
+                                      ExportStatusApi) 
 api.add_resource(StudentProfileApi, '/student/profile')
 api.add_resource(StudentCompaniesApi,'/student/companies')
 api.add_resource(ActivePlacementDrivesApi, '/student/drives')
@@ -84,7 +85,6 @@ api.add_resource(ApplyPlacementDriveApi, '/student/apply/<int:drive_id>')
 api.add_resource(StudentApplicationsApi, '/student/applications')
 api.add_resource(StudentApplicationReport, '/student/export/applications')
 api.add_resource(ExportStatusApi, '/student/applications/reports/status/<string:task_id>')
-api.add_resource(DownloadStudentCSV, '/student/applications/reports/download')
 
 
 from controllers.comapny_apis import (CompanyProfileApi,

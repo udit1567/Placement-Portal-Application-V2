@@ -96,9 +96,7 @@ class PlacementDriveApi(Resource):
 
         for field in required_fields:
             if field not in data or data[field] in [None, ""]:
-                return make_response(jsonify({
-                    "error": f"{field} is required"
-                }), 400)
+                return make_response(jsonify({"error": f"{field} is required"}), 400)
 
         try:
             deadline = datetime.fromisoformat(data.get("deadline"))
@@ -154,7 +152,7 @@ class PlacementDriveListApi(Resource):
                     "location": drive.location,
                     "deadline": drive.deadline.isoformat(),
                     "status": drive.status,
-                    "created_at": drive.created_at.isoformat(),
+                    "created_at": drive.created_at.strftime("%d %b %Y, %I:%M %p"),
                     "applications": len(drive.applications)
                 }
                 for drive in drives
@@ -182,11 +180,13 @@ class PlacementDriveUpdateApi(Resource):
 
         data = request.get_json()
 
-        drive.job_title = data.get("job", drive.job_title)
-        drive.job_description = data.get("description", drive.job_description)
+        drive.job_title = data.get("job_title", drive.job_title)
+        drive.job_description = data.get("job_description", drive.job_description)
         drive.location = data.get("location", drive.location)
+        drive.eligible_branches = data.get("eligible_branches")
         drive.package = float(data.get("package", drive.package))
         drive.min_cgpa = float(data.get("min_cgpa", drive.min_cgpa))
+        drive.deadline = datetime.fromisoformat(data.get("deadline"))
 
         if "eligible_branches" in data:
             drive.eligible_branches = data["eligible_branches"]
@@ -257,12 +257,7 @@ class PlacementDriveStatusApi(Resource):
 
         status = data.get("status")
 
-        allowed_status = [
-            "Upcoming",
-            "Active",
-            "Closed",
-            "Completed"
-        ]
+        allowed_status = ["Upcoming", "Active","Closed","Completed"]
 
         if status not in allowed_status:
             return {"error": "Invalid drive status"}, 400
@@ -271,9 +266,7 @@ class PlacementDriveStatusApi(Resource):
 
         db.session.commit()
 
-        return {
-            "message": "Drive status updated successfully"
-        }, 200
+        return {"message": "Drive status updated successfully"}, 200
 
 
 # api to update application status for an applicant
@@ -290,12 +283,8 @@ class ApplicationStatusApi(Resource):
         application = (
             Application.query
             .join(PlacementDrive)
-            .filter(
-                Application.id == application_id,
-                PlacementDrive.company_id == company.id
-            )
-            .first()
-        )
+            .filter(Application.id == application_id,
+                PlacementDrive.company_id == company.id).first())
 
         if not application:
             return {"error": "Application not found"}, 404
@@ -321,8 +310,7 @@ class ApplicationStatusApi(Resource):
 
             placement = Placement.query.filter_by(
                 student_id=application.student_id,
-                drive_id=application.drive_id
-            ).first()
+                drive_id=application.drive_id).first()
 
             if not placement:
                 placement = Placement(
@@ -336,9 +324,7 @@ class ApplicationStatusApi(Resource):
 
         db.session.commit()
 
-        return {
-            "message": "Application status updated successfully"
-        }, 200
+        return {"message": "Application status updated successfully"}, 200
     
 
 # api to schedule interview for an applicant
@@ -357,15 +343,11 @@ class ScheduleInterviewApi(Resource):
             .join(PlacementDrive, PlacementDrive.id == Application.drive_id)
             .filter(
                 Application.id == application_id,
-                PlacementDrive.company_id == company.id
-            )
-            .first()
-        )
+                PlacementDrive.company_id == company.id).first())
 
         if not application:
             return {
-                "error": "Application not found or does not belong to your company"
-            }, 404
+                "error": "Application not found or does not belong to your company"}, 404
 
         data = request.get_json()
 
@@ -374,22 +356,16 @@ class ScheduleInterviewApi(Resource):
 
         if not interview_date or not interview_type:
             return {
-                "error": "Interview date and interview type are required"
-            }, 400
+                "error": "Interview date and interview type are required"}, 400
 
         try:
             interview_datetime = datetime.strptime(
                 interview_date,
-                "%Y-%m-%d %H:%M:%S"
-            )
+                "%Y-%m-%d %H:%M:%S")
         except ValueError:
-            return {
-                "error": "Invalid datetime format"
-            }, 400
+            return {"error": "Invalid datetime format"}, 400
 
-        existing = Interview.query.filter_by(
-            application_id=application.id
-        ).first()
+        existing = Interview.query.filter_by(application_id=application.id).first()
 
         if existing:
             return {"error": "Interview already scheduled"}, 400
@@ -445,26 +421,14 @@ class ScheduleInterviewApi(Resource):
             print(f"Email sending failed: {e}")
 
         return {
-            "message": "Interview scheduled successfully"
-        }, 201
+            "message": "Interview scheduled successfully"}, 201
 
 # api to get the student resume    
 class ResumeApi(Resource):
     def get(self, filename):
-        file_path = os.path.join(
-            BASE_DIR,
-            "uploads",
-            "resumes",
-            filename
-        )
+        file_path = os.path.join(BASE_DIR,"uploads","resumes",filename)
 
         if not os.path.exists(file_path):
-            return {
-                "error": "Resume not found"
-            }, 404
+            return {"error": "Resume not found"}, 404
 
-        return send_file(
-            file_path,
-            mimetype="application/pdf",
-            as_attachment=False
-        )
+        return send_file(file_path,mimetype="application/pdf",as_attachment=False)

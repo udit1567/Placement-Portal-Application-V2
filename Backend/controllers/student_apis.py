@@ -43,9 +43,7 @@ class StudentProfileApi(Resource):
         student = Student.query.filter_by(user_id=current_user.id).first()
 
         if not student:
-            return make_response(jsonify({
-                "error": "Student profile not found"
-            }), 404)
+            return make_response(jsonify({"error": "Student profile not found"}), 404)
 
         student.full_name = data.get("name", student.full_name)
         student.phone = data.get("phone", student.phone)
@@ -68,18 +66,7 @@ class StudentProfileApi(Resource):
 
         db.session.commit()
 
-        return make_response(jsonify({
-            "message": "Profile updated successfully",
-            "student": {
-                "name": student.full_name,
-                "email": current_user.email,
-                "phone": student.phone,
-                "branch": student.branch,
-                "cgpa": student.cgpa,
-                "graduationYear": student.graduation_year,
-                "resumeName": student.resume_url
-            }
-        }), 200)
+        return make_response(jsonify({"message": "Profile updated successfully"}), 200)
 
 # api to show students number of companies on the portal   
 class StudentCompaniesApi(Resource):
@@ -112,7 +99,7 @@ class ActivePlacementDrivesApi(Resource):
                     "min_cgpa": drive.min_cgpa,
                     "package": drive.package,
                     "location": drive.location,
-                    "deadline": drive.deadline.isoformat(),
+                    "deadline": drive.deadline.strftime("%d %b %Y, %I:%M %p"),
                     "status": drive.status,
                     "created_at": drive.created_at.isoformat()
                 }
@@ -157,24 +144,15 @@ class ApplyPlacementDriveApi(Resource):
         ]
 
         if student.branch not in eligible_branches:
-            return make_response(jsonify({
-                "message": "You are not eligible for this drive."
-            }), 400)
+            return make_response(jsonify({"message": "You are not eligible for this drive."}), 400)
 
         if student.cgpa < drive.min_cgpa:
-            return make_response(jsonify({
-                "message": f"Minimum CGPA required is {drive.min_cgpa}."
-            }), 400)
+            return make_response(jsonify({"message": f"Minimum CGPA required is {drive.min_cgpa}."}), 400)
 
-        existing = Application.query.filter_by(
-            student_id=student.id,
-            drive_id=drive.id
-        ).first()
+        existing = Application.query.filter_by(student_id=student.id,drive_id=drive.id).first()
 
         if existing:
-            return make_response(jsonify({
-                "message": "You have already applied for this drive."
-            }), 409)
+            return make_response(jsonify({"message": "You have already applied for this drive."}), 409)
 
         application = Application(
             student_id=student.id,
@@ -227,7 +205,7 @@ class StudentApplicationsApi(Resource):
                     "jobTitle": app.drive.job_title,
                     "location": app.drive.location,
                     "package": app.drive.package,
-                    "appliedDate": app.applied_at.strftime("%d %b %Y"),
+                    "appliedDate": app.applied_at.strftime("%d %b %Y, %I:%M %p"),
                     "status": app.status
                 }
                 for app in applications
@@ -258,43 +236,15 @@ class ExportStatusApi(Resource):
 
         if task.state == "PENDING":
 
-            return {
-                "state": "PENDING"
-            }
+            return {"state": "PENDING"}
 
         elif task.state == "SUCCESS":
 
-            return {
-                "state": "SUCCESS",
-            }
+            return {"state": "SUCCESS",}
 
         elif task.state == "FAILURE":
 
-            return {
-                "state": "FAILURE"
-            }
+            return {"state": "FAILURE"}
 
-        return {
-            "state": task.state
-        }
+        return {"state": task.state}
     
-
-# api to downlaod the application CSV once background task is completed
-class DownloadStudentCSV(Resource):
-
-    @auth_token_required
-    @roles_required("student")
-    def get(self):
-
-        student = Student.query.filter_by(
-            user_id=current_user.id
-        ).first()
-
-        filename = f"exports/student_{student.id}.csv"
-
-        return send_file(
-            filename,
-            mimetype="text/csv",
-            as_attachment=True,
-            download_name="applications.csv"
-        )

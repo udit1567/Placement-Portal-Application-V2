@@ -104,6 +104,7 @@ function badgeClass(status) {
               <th>Location</th>
               <th>Salary</th>
               <th>Min CGPA</th>
+              <th>Deadline</th>
               <th>Status</th>
               <th>Action</th>
             </tr>
@@ -115,6 +116,7 @@ function badgeClass(status) {
               <td>{{ drive.location }}</td>
               <td>{{ drive.package }}</td>
               <td>{{ drive.min_cgpa }}</td>
+              <td>{{ drive.deadline }}</td>
               <td>
                 <span :class="badgeClass(drive.status)">{{ drive.status }}</span>
               </td>
@@ -144,6 +146,10 @@ function badgeClass(status) {
               <p>
                 <b>Eligible Branches:</b>
                 {{ selectedDriveDetails.eligible_branches.join(", ") }}
+              </p>
+              <p>
+              <b>Application Deadline:</b>
+                {{ selectedDriveDetails.deadline }}
               </p>
               <p ><b>Job Description:</b> {{ selectedDriveDetails.job_description }}</p>
             </div>

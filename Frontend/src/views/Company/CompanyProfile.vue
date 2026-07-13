@@ -44,6 +44,7 @@ async function saveProfile() {
 
 <template>
   <div>
+    <!-- form the company profile -->
     <h3 class="fw-bold mb-4">Company Profile</h3>
     <div class="card shadow-sm border-0 bg-white p-4">
       <form @submit.prevent="saveProfile">

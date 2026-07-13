@@ -1,0 +1,1457 @@
+openapi: 3.0.3
+info:
+  title: Placement Portal API
+  description: API for the Placement Portal application, supporting student, company, and admin user operations.
+  version: 1.0.0
+servers:
+  - url: http://localhost:5000
+    description: Local development server
+paths:
+  /api/login:
+    post:
+      summary: User Login
+      description: Authenticates user credentials and returns a session auth token.
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+      responses:
+        '200':
+          description: Successful authentication
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  user:
+                    type: object
+                    properties:
+                      email:
+                        type: string
+                        format: email
+                      role:
+                        type: array
+                        items:
+                          type: string
+                      auth_token:
+                        type: string
+        '400':
+          description: Invalid input or missing credentials
+        '401':
+          description: Invalid credentials
+        '403':
+          description: Account blocked or registration pending admin approval
+
+  /api/logout:
+    post:
+      summary: User Logout
+      description: Invalidates the user session.
+      tags:
+        - Authentication
+      security:
+        - ApiKeyAuth: []
+      responses:
+        '200':
+          description: Successfully logged out
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '401':
+          description: Unauthorized
+
+  /api/students/register:
+    post:
+      summary: Register Student
+      description: Registers a new student user and profile. Handles multipart resume uploads.
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+                - full_name
+                - branch
+                - cgpa
+                - graduation_year
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                full_name:
+                  type: string
+                branch:
+                  type: string
+                cgpa:
+                  type: number
+                  format: float
+                graduation_year:
+                  type: integer
+                phone:
+                  type: string
+                resume:
+                  type: string
+                  format: binary
+      responses:
+        '201':
+          description: Student registered successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  resume_uploaded:
+                    type: boolean
+        '400':
+          description: Registration error
+
+  /api/companies/register:
+    post:
+      summary: Register Company
+      description: Registers a new company user and profile. Admin approval is required before logging in.
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+                - companyName
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                companyName:
+                  type: string
+                website:
+                  type: string
+                  format: uri
+                phone:
+                  type: string
+                industry:
+                  type: string
+                description:
+                  type: string
+      responses:
+        '201':
+          description: Company registered successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '400':
+          description: Invalid input or email already exists
+
+  /api/admin/drives/pending:
+    get:
+      summary: Get Pending Placement Drives
+      description: Retrieves a list of upcoming placement drives that require admin approval.
+      tags:
+        - Admin
+      security:
+        - ApiKeyAuth: []
+      responses:
+        '200':
+          description: List of pending placement drives
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  drives:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/PlacementDrivePending'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+
+  /api/admin/companies/pending:
+    get:
+      summary: Get Pending Companies
+      description: Retrieves a list of newly registered companies awaiting admin status approval.
+      tags:
+        - Admin
+      security:
+        - ApiKeyAuth: []
+      responses:
+        '200':
+          description: List of pending companies
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  companies:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/CompanyPendingDetail'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+
+  /api/admin/companies:
+    get:
+      summary: Get All Companies
+      description: Retrieves a list of all companies in the database.
+      tags:
+        - Admin
+      security:
+        - ApiKeyAuth: []
+      responses:
+        '200':
+          description: List of all companies
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  companies:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/CompanyAdminDetail'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+
+  /api/admin/students:
+    get:
+      summary: Get All Students
+      description: Retrieves a list of all registered students.
+      tags:
+        - Admin
+      security:
+        - ApiKeyAuth: []
+      responses:
+        '200':
+          description: List of all students
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  students:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/StudentAdminDetail'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+
+  /api/admin/companies/status/{company_id}:
+    put:
+      summary: Update Company Registration Status
+      description: Updates the moderation status of a company.
+      tags:
+        - Admin
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - name: company_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - status
+              properties:
+                status:
+                  type: string
+                  enum: [Pending, Approved, Rejected, Blocked]
+      responses:
+        '200':
+          description: Company status updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '400':
+          description: Invalid status
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Company not found
+
+  /api/admin/students/status/{student_id}:
+    put:
+      summary: Update Student Account Status
+      description: Updates account active status.
+      tags:
+        - Admin
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - name: student_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - status
+              properties:
+                status:
+                  type: string
+                  enum: [Active, Blocked]
+      responses:
+        '200':
+          description: Student status updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '400':
+          description: Invalid status
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Student not found
+
+  /api/admin/drives/status/{drive_id}:
+    put:
+      summary: Update Placement Drive Status
+      description: Controls the drive status.
+      tags:
+        - Admin
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - name: drive_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - status
+              properties:
+                status:
+                  type: string
+                  enum: [Active, Rejected, Completed]
+      responses:
+        '200':
+          description: Placement drive status updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  drive:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      status:
+                        type: string
+        '400':
+          description: Invalid status or illegal state transition
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Placement drive not found
+
+  /api/admin/drives:
+    get:
+      summary: Get All Placement Drives
+      description: Retrieves list of all placement drives regardless of status.
+      tags:
+        - Admin
+      security:
+        - ApiKeyAuth: []
+      responses:
+        '200':
+          description: List of all placement drives
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  drives:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/PlacementDriveAdmin'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+
+  /api/admin/applications:
+    get:
+      summary: Get All Drive Applications
+      description: Retrieves a list of all student applications for drives.
+      tags:
+        - Admin
+      security:
+        - ApiKeyAuth: []
+      responses:
+        '200':
+          description: List of placement applications
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  applications:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AdminApplicationInfo'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+
+  /api/admin/reports:
+    get:
+      summary: Get Placement Reports
+      description: Retrieves overall recruitment analytics and department-wise metrics.
+      tags:
+        - Admin
+      security:
+        - ApiKeyAuth: []
+      responses:
+        '200':
+          description: Overall and department placement metrics
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  overall:
+                    type: object
+                    properties:
+                      students:
+                        type: integer
+                      companies:
+                        type: integer
+                      drives:
+                        type: integer
+                      placements:
+                        type: integer
+                      placement_rate:
+                        type: number
+                        format: float
+                  departments:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        branch:
+                          type: string
+                        students:
+                          type: integer
+                        placed:
+                          type: integer
+                        placement_rate:
+                          type: number
+                          format: float
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+
+  /api/admin/stats:
+    get:
+      summary: Get Quick Portal Stats
+      description: Retrieves high-level numbers of active drives, placed students, and companies.
+      tags:
+        - Admin
+      security:
+        - ApiKeyAuth: []
+      responses:
+        '200':
+          description: Quick statistics count
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  studentsCount:
+                    type: integer
+                  companiesCount:
+                    type: integer
+                  activeDrivesCount:
+                    type: integer
+                  placedStudentsCount:
+                    type: integer
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+
+  /api/student/profile:
+    get:
+      summary: Get Student Profile
+      description: Retrieves the logged-in student's profile details.
+      tags:
+        - Students
+      security:
+        - ApiKeyAuth: []
+      responses:
+        '200':
+          description: Student profile details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  student:
+                    $ref: '#/components/schemas/StudentProfile'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Student profile not found
+    put:
+      summary: Update Student Profile
+      description: Updates the logged-in student's profile details.
+      tags:
+        - Students
+      security:
+        - ApiKeyAuth: []
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                name:
+                  type: string
+                phone:
+                  type: string
+                branch:
+                  type: string
+                cgpa:
+                  type: number
+                  format: float
+                graduationYear:
+                  type: integer
+                resume:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: Profile updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  student:
+                    $ref: '#/components/schemas/StudentProfile'
+        '400':
+          description: Invalid input or email already exists
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Student profile not found
+
+  /api/student/drives:
+    get:
+      summary: Get Active Placement Drives
+      description: Retrieves a list of drives that are currently active.
+      tags:
+        - Students
+      security:
+        - ApiKeyAuth: []
+      responses:
+        '200':
+          description: List of active placement drives
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  drives:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/PlacementDriveStudent'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+  /api/student/apply/{drive_id}:
+    post:
+      summary: Apply to Placement Drive
+      description: Submits a student's application to a specific placement drive.
+      tags:
+        - Students
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - name: drive_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '201':
+          description: Application submitted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  application:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      drive_id:
+                        type: integer
+                      status:
+                        type: string
+                      applied_at:
+                        type: string
+                        format: date-time
+        '400':
+          description: Ineligibility or deadline passed
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Student or placement drive not found
+        '409':
+          description: Duplicate application
+
+  /api/student/applications:
+    get:
+      summary: Get Student Applications
+      description: Retrieves history of all applications submitted by the student.
+      tags:
+        - Students
+      security:
+        - ApiKeyAuth: []
+      responses:
+        '200':
+          description: List of submitted applications
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  applications:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/StudentApplicationInfo'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Student not found
+
+  /api/student/export/applications:
+    get:
+      summary: Export Applications as CSV
+      description: Triggers a Celery background task to export the student's applications history.
+      tags:
+        - Students
+      security:
+        - ApiKeyAuth: []
+      responses:
+        '202':
+          description: Export task accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  task_id:
+                    type: string
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+          
+  /api/student/applications/reports/status/{task_id}:
+    get:
+      summary: Check CSV Export Status
+      description: Queries the status of the CSV export background task.
+      tags:
+        - Students
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - name: task_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Task execution state
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  state:
+                    type: string
+                    enum: [PENDING, SUCCESS, FAILURE, RETRY, REVOKED]
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+  
+  /api/company/profile:
+    get:
+      summary: Get Company Profile
+      description: Retrieves the logged-in company's profile information.
+      tags:
+        - Companies
+      security:
+        - ApiKeyAuth: []
+      responses:
+        '200':
+          description: Company profile details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  company:
+                    $ref: '#/components/schemas/CompanyProfile'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Company profile not found
+    put:
+      summary: Update Company Profile
+      description: Updates profile fields for the logged-in company.
+      tags:
+        - Companies
+      security:
+        - ApiKeyAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                name:
+                  type: string
+                website:
+                  type: string
+                  format: uri
+                description:
+                  type: string
+                phone:
+                  type: string
+                industry:
+                  type: string
+      responses:
+        '200':
+          description: Company profile updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '400':
+          description: Invalid input or email already exists
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Company profile not found
+  /api/company/drives:
+    post:
+      summary: Post Placement Drive
+      description: Creates a new placement drive.
+      tags:
+        - Companies
+      security:
+        - ApiKeyAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - job_title
+                - job_description
+                - eligible_branches
+                - min_cgpa
+                - package
+                - location
+                - deadline
+              properties:
+                job_title:
+                  type: string
+                job_description:
+                  type: string
+                eligible_branches:
+                  oneOf:
+                    - type: array
+                      items:
+                        type: string
+                    - type: string
+                min_cgpa:
+                  type: number
+                  format: float
+                package:
+                  type: number
+                  format: float
+                location:
+                  type: string
+                deadline:
+                  type: string
+                  format: date-time
+      responses:
+        '201':
+          description: Drive created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '400':
+          description: Missing required fields or invalid date format
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Company profile not found
+    get:
+      summary: Get Company Placement Drives
+      description: Retrieves a list of drives posted by the logged-in company.
+      tags:
+        - Companies
+      security:
+        - ApiKeyAuth: []
+      responses:
+        '200':
+          description: List of company placement drives
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  drives:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/PlacementDriveCompany'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Company profile not found
+
+  /api/company/drives/{drive_id}:
+    put:
+      summary: Update Placement Drive Details
+      description: Updates specifications of a placement drive owned by the company.
+      tags:
+        - Companies
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - name: drive_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                job:
+                  type: string
+                description:
+                  type: string
+                location:
+                  type: string
+                package:
+                  type: number
+                  format: float
+                min_cgpa:
+                  type: number
+                  format: float
+                eligible_branches:
+                  type: string
+      responses:
+        '200':
+          description: Drive updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Company or drive not found
+  /api/company/applicants:
+    get:
+      summary: Get Applicants
+      description: Retrieves a list of all student applications for drives posted by the logged-in company.
+      tags:
+        - Companies
+      security:
+        - ApiKeyAuth: []
+      responses:
+        '200':
+          description: List of applicants
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  applicants:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/CompanyApplicantInfo'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Company not found
+  /api/company/drives/status/{drive_id}:
+    put:
+      summary: Update Placement Drive Status
+      description: Moderates the status of a placement drive.
+      tags:
+        - Companies
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - name: drive_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - status
+              properties:
+                status:
+                  type: string
+                  enum: [Upcoming, Active, Closed, Completed]
+      responses:
+        '200':
+          description: Drive status updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '400':
+          description: Invalid drive status
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Company or drive not found
+  /api/company/applications/status/{application_id}:
+    put:
+      summary: Update Application Status
+      description: Updates a student's application status.
+      tags:
+        - Companies
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - name: application_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - status
+              properties:
+                status:
+                  type: string
+                  enum: [Applied, Shortlisted, Interview Scheduled, Selected, Rejected]
+      responses:
+        '200':
+          description: Application status updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '400':
+          description: Invalid application status
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Company or application not found
+  /api/company/interviews/{application_id}:
+    post:
+      summary: Schedule Interview
+      description: Schedules an interview for an applicant.
+      tags:
+        - Companies
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - name: application_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - interview_date
+                - interview_type
+              properties:
+                interview_date:
+                  type: string
+                  format: date-time
+                interview_type:
+                  type: string
+      responses:
+        '201':
+          description: Interview scheduled successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '400':
+          description: Validation errors or invalid format
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Application not found or access denied
+  /api/company/resumes/{filename}:
+    get:
+      summary: Fetch Student Resume File
+      description: Serves the student's resume PDF from disk storage.
+      tags:
+        - Companies
+      parameters:
+        - name: filename
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: PDF resume file
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '404':
+          description: Resume file not found
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: Authorization
+  schemas:
+    MessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+    StudentProfile:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+        branch:
+          type: string
+        cgpa:
+          type: number
+          format: float
+        graduationYear:
+          type: integer
+        resumeName:
+          type: string
+    StudentAdminDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        branch:
+          type: string
+        cgpa:
+          type: number
+          format: float
+        status:
+          type: string
+          enum: [Active, Blocked]
+        phone:
+          type: string
+        graduation_year:
+          type: integer
+        resumeUrl:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+    StudentApplicationInfo:
+      type: object
+      properties:
+        id:
+          type: integer
+        company:
+          type: string
+        jobTitle:
+          type: string
+        location:
+          type: string
+        package:
+          type: number
+          format: float
+        appliedDate:
+          type: string
+        status:
+          type: string
+          enum: [Applied, Shortlisted, Interview Scheduled, Selected, Rejected]
+    CompanyProfile:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        industry:
+          type: string
+        phone:
+          type: string
+        website:
+          type: string
+          format: uri
+        description:
+          type: string
+    CompanyPendingDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        industry:
+          type: string
+        website:
+          type: string
+          format: uri
+        status:
+          type: string
+          enum: [Pending, Approved, Rejected, Blocked]
+        description:
+          type: string
+        phone:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+    CompanyAdminDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        website:
+          type: string
+          format: uri
+        phone:
+          type: string
+        industry:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+          enum: [Pending, Approved, Rejected, Blocked]
+        created_at:
+          type: string
+          format: date-time
+    CompanyApplicantInfo:
+      type: object
+      properties:
+        id:
+          type: integer
+        studentName:
+          type: string
+        branch:
+          type: string
+        cgpa:
+          type: number
+          format: float
+        driveTitle:
+          type: string
+        appliedDate:
+          type: string
+        status:
+          type: string
+          enum: [Applied, Shortlisted, Interview Scheduled, Selected, Rejected]
+        resumeUrl:
+          type: string
+    PlacementDrivePending:
+      type: object
+      properties:
+        id:
+          type: integer
+        company:
+          type: string
+        job_title:
+          type: string
+        job_description:
+          type: string
+        eligible_branches:
+          type: array
+          items:
+            type: string
+        min_cgpa:
+          type: number
+          format: float
+        package:
+          type: number
+          format: float
+        location:
+          type: string
+        deadline:
+          type: string
+          format: date-time
+        status:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+    PlacementDriveAdmin:
+      type: object
+      properties:
+        id:
+          type: integer
+        company:
+          type: object
+          nullable: true
+          properties:
+            id:
+              type: integer
+            name:
+              type: string
+        job_title:
+          type: string
+        job_description:
+          type: string
+        eligible_branches:
+          type: string
+        min_cgpa:
+          type: number
+          format: float
+        package:
+          type: number
+          format: float
+        location:
+          type: string
+        deadline:
+          type: string
+          format: date-time
+        status:
+          type: string
+          created_at:
+            type: string
+            format: date-time
+    PlacementDriveStudent:
+      type: object
+      properties:
+        id:
+          type: integer
+        company:
+          type: string
+        job_title:
+          type: string
+        job_description:
+          type: string
+        eligible_branches:
+          type: array
+          items:
+            type: string
+        min_cgpa:
+          type: number
+          format: float
+        package:
+          type: number
+          format: float
+        location:
+          type: string
+        deadline:
+          type: string
+          format: date-time
+        status:
+          type: string
+          created_at:
+            type: string
+            format: date-time
+    PlacementDriveCompany:
+      type: object
+      properties:
+        id:
+          type: integer
+        job_title:
+          type: string
+        job_description:
+          type: string
+        eligible_branches:
+          type: array
+          items:
+            type: string
+        min_cgpa:
+          type: number
+          format: float
+        package:
+          type: number
+          format: float
+        location:
+          type: string
+        deadline:
+          type: string
+          format: date-time
+        status:
+          type: string
+          created_at:
+            type: string
+            format: date-time
+        applications:
+          type: integer
+    AdminApplicationInfo:
+      type: object
+      properties:
+        id:
+          type: integer
+        studentName:
+          type: string
+        branch:
+          type: string
+        driveName:
+          type: string
+          company:
+            type: string
+          appliedDate:
+            type: string
+          status:
+            type: string
+            enum: [Applied, Shortlisted, Interview Scheduled, Selected, Rejected]
+tags:
+  - name: Authentication
+    description: User registration and login
+  - name: Admin
+    description: Operations restricted to administrators
+  - name: Students
+    description: Operations related to student users
+  - name: Companies
+    description: Operations related to company users

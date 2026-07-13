@@ -1,6 +1,5 @@
 from controllers.database import db
 from datetime import datetime
-
 from flask_security import UserMixin, RoleMixin
 
 class User(db.Model, UserMixin ):

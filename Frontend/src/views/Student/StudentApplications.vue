@@ -11,14 +11,12 @@ defineProps({
 const token = localStorage.getItem("token")
 const isExporting = ref(false)
 const exportMessage = ref(null)
-const downloadReady = ref(false)
 
 let pollInterval = null
 
 async function exportApplications() {
   isExporting.value = true
   exportMessage.value = null
-  downloadReady.value = false
 
   if (pollInterval) {
     clearInterval(pollInterval)
@@ -39,7 +37,7 @@ async function exportApplications() {
     const data = await res.json()
 
     if (!res.ok) {
-      alert(data.message || "Failed to start export.")
+      alert("Failed to start export.")
       isExporting.value = false
       return
     }
@@ -93,10 +91,7 @@ function startPolling(taskId) {
 
         isExporting.value = false
 
-        downloadReady.value = true
-
-        exportMessage.value =
-          "CSV generated successfully. Click below to download."
+        exportMessage.value = "CSV generated successfully. The CSV has been sent to your registered email."
 
       }
 
@@ -119,43 +114,6 @@ function startPolling(taskId) {
   }, 2000)
 }
 
-async function downloadCSV() {
-
-  try {
-
-    const response = await fetch(
-      "http://127.0.0.1:5000/api/student/applications/reports/download",
-      {
-        method: "GET",
-        headers: {
-          Authorization: token
-        }
-      }
-    )
-
-    if (!response.ok) {
-      throw new Error("Failed to download CSV")
-    }
-
-    const blob = await response.blob()
-
-    const url = window.URL.createObjectURL(blob)
-
-    const a = document.createElement("a")
-    a.href = url
-    a.download = "applications.csv"
-
-    document.body.appendChild(a)
-    a.click()
-    document.body.removeChild(a)
-
-    window.URL.revokeObjectURL(url)
-
-  } catch (err) {
-    console.error("Download error:", err)
-    alert("Failed to download CSV.")
-  }
-}
 
 onBeforeUnmount(() => {
   if (pollInterval) {
@@ -192,36 +150,20 @@ function badgeClass(status) {
     <div class="d-flex justify-content-between align-items-center mb-4">
       <h3 class="fw-bold mb-0">My Applications</h3>
 
-      <button
-        class="btn btn-primary d-flex align-items-center gap-2"
-        @click="exportApplications"
-        :disabled="isExporting"
-      >
-        <span
-          v-if="isExporting"
-          class="spinner-border spinner-border-sm"
-          role="status"
-          aria-hidden="true"
-        ></span>
+      <button class="btn btn-primary d-flex align-items-center gap-2" @click="exportApplications"
+        :disabled="isExporting">
+        <span v-if="isExporting" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
 
-        <i
-          v-else
-          class="bi bi-file-earmark-arrow-down"
-        ></i>
+        <i v-else class="bi bi-file-earmark-arrow-down"></i>
 
         {{ isExporting ? "Exporting..." : "Export Applications (CSV)" }}
       </button>
     </div>
 
-    <!-- Export Progress -->
-    <div
-      v-if="isExporting"
-      class="alert alert-info shadow-sm mb-4"
-    >
+    <!-- Export Progress displaying  -->
+    <div v-if="isExporting" class="alert alert-info shadow-sm mb-4">
       <div class="d-flex align-items-center gap-3">
-        <span
-          class="spinner-border spinner-border-sm text-primary"
-        ></span>
+        <span class="spinner-border spinner-border-sm text-primary"></span>
 
         <div>
           <strong>Export in progress...</strong>
@@ -232,11 +174,8 @@ function badgeClass(status) {
       </div>
     </div>
 
-    <!-- Export Complete -->
-    <div
-      v-if="exportMessage"
-      class="alert alert-success alert-dismissible fade show shadow-sm mb-4"
-    >
+    <!-- Export Complete notification  -->
+    <div v-if="exportMessage" class="alert alert-success alert-dismissible fade show shadow-sm mb-4">
       <div class="d-flex align-items-center justify-content-between">
 
         <div>
@@ -244,22 +183,15 @@ function badgeClass(status) {
           {{ exportMessage }}
         </div>
 
-        <button
-          v-if="downloadReady"
-          @click="downloadCSV"
-          class="btn btn-success btn-sm ms-3 d-flex align-items-center gap-1"
-        >
+        <button v-if="downloadReady" @click="downloadCSV"
+          class="btn btn-success btn-sm ms-3 d-flex align-items-center gap-1">
           <i class="bi bi-download"></i>
           Download CSV
         </button>
 
       </div>
 
-      <button
-        type="button"
-        class="btn-close"
-        @click="exportMessage = null"
-      ></button>
+      <button type="button" class="btn-close" @click="exportMessage = null"></button>
     </div>
 
     <div class="card shadow-sm border-0 bg-white p-4">
@@ -271,6 +203,8 @@ function badgeClass(status) {
               <th>Sr No</th>
               <th>Drive Title</th>
               <th>Company</th>
+              <th>Package</th>
+              <th>Location</th>
               <th>Applied Date</th>
               <th>Status</th>
             </tr>
@@ -278,13 +212,13 @@ function badgeClass(status) {
 
           <tbody>
 
-            <tr
-              v-for="(app, index) in myApplications"
-              :key="app.id"
-            >
+            <tr v-for="(app, index) in myApplications" :key="app.id">
               <td>{{ index + 1 }}</td>
               <td><strong>{{ app.jobTitle }}</strong></td>
               <td>{{ app.company }}</td>
+              <td>{{ app.package }}</td>
+              <td>{{ app.location }}</td>
+
               <td>{{ app.appliedDate }}</td>
               <td>
                 <span :class="badgeClass(app.status)">
@@ -294,10 +228,7 @@ function badgeClass(status) {
             </tr>
 
             <tr v-if="myApplications.length === 0">
-              <td
-                colspan="5"
-                class="text-center py-4 text-muted"
-              >
+              <td colspan="5" class="text-center py-4 text-muted">
                 You have not applied to any drives yet.
               </td>
             </tr>
