@@ -1,4 +1,5 @@
 <script setup>
+import { API_BASE_URL } from '../../config.js'
 import { ref, watch } from "vue"
 
 const props = defineProps({
@@ -60,7 +61,7 @@ async function saveProfile() {
       formData.append("resume", profileForm.value.resumeFile)
     }
 
-    const res = await fetch("http://127.0.0.1:5000/api/student/profile", {
+    const res = await fetch(`${API_BASE_URL}/api/student/profile`, {
       method: "PUT",
       headers: { "Authorization": token },
       body: formData

@@ -1,4 +1,5 @@
 <script setup>
+import { API_BASE_URL } from '../../config.js'
 import { ref, watch } from "vue"
 
 const props = defineProps({
@@ -21,7 +22,7 @@ watch(() => props.companyProfile, (newVal) => {
 
 async function saveProfile() {
   try {
-    const res = await fetch("http://127.0.0.1:5000/api/company/profile", {
+    const res = await fetch(`${API_BASE_URL}/api/company/profile`, {
       method: "PUT",
       headers: {
         "Authorization": token,

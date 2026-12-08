@@ -1,4 +1,5 @@
 <script setup>
+import { API_BASE_URL } from '../config.js'
 import { ref } from "vue"
 import { useRouter } from "vue-router"
 
@@ -47,7 +48,7 @@ async function registerStudent() {
     }
 
     const response = await fetch(
-      "http://127.0.0.1:5000/api/students/register",
+      `${API_BASE_URL}/api/students/register`,
       {
         method: "POST",
         body: formData
@@ -73,7 +74,7 @@ async function registerStudent() {
 async function registerCompany() {
   try {
     const response = await fetch(
-      "http://127.0.0.1:5000/api/companies/register",
+      `${API_BASE_URL}/api/companies/register`,
       {
         method: "POST",
         headers: {

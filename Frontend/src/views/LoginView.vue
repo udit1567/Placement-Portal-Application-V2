@@ -1,4 +1,5 @@
 <script setup>
+import { API_BASE_URL } from '../config.js'
 import { ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useRouter } from 'vue-router'
@@ -33,7 +34,7 @@ async function login() {
 
   try {
     const response = await fetch(
-      'http://127.0.0.1:5000/api/login',
+      `${API_BASE_URL}/api/login`,
       {
         method: 'POST',
         headers: {

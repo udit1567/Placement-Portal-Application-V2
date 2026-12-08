@@ -1,0 +1,65 @@
+# Render Blueprint — Placement Portal Application V2 (free tier)
+# Dashboard → New → Blueprint → select this repo.
+#
+# Services:
+#   ppa-redis    : Key Value (Redis-compatible) for Flask-Caching + Celery broker/results
+#   ppa-backend  : Flask API (Gunicorn) + Celery worker/beat in the same container
+#                  (background workers are not available on the free plan)
+#   ppa-frontend : Vue (Vite) static site
+
+services:
+  - type: keyvalue
+    name: ppa-redis
+    plan: free
+    maxmemoryPolicy: allkeys-lru
+    ipAllowList: [] # internal connections only
+
+  - type: web
+    name: ppa-backend
+    runtime: python
+    plan: free
+    rootDir: Backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: bash start.sh
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: ppa-redis
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      # Keep the default salt so the bundled SQLite DB's existing passwords
+      # (e.g. admin@gmail.com / admin123) keep working. Set it only on a fresh DB.
+      # - key: SECURITY_PASSWORD_SALT
+      #   sync: false
+      # Optional: real SMTP for reminder/report emails (MailHog isn't available on Render)
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USE_TLS
+        value: "true"
+      - key: SMTP_USERNAME
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+
+  - type: web
+    name: ppa-frontend
+    runtime: static
+    rootDir: Frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Public URL of ppa-backend, e.g. https://ppa-backend.onrender.com (no trailing slash)
+      - key: VITE_API_URL
+        sync: false
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

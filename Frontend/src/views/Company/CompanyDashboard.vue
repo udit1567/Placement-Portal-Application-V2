@@ -1,4 +1,5 @@
 <script setup>
+import { API_BASE_URL } from '../../config.js'
 import { ref, onMounted } from "vue"
 import { activeTab } from "@/services/uiState"
 
@@ -22,7 +23,7 @@ const isViewingResume = ref(false)
 async function loadData() {
   try {
     const profileRes = await fetch(
-      "http://127.0.0.1:5000/api/company/profile",
+      `${API_BASE_URL}/api/company/profile`,
       {
         headers: {
           Authorization: token
@@ -35,7 +36,7 @@ async function loadData() {
       companyProfile.value = data.company
     }
 
-    const drivesRes = await fetch("http://127.0.0.1:5000/api/company/drives", {
+    const drivesRes = await fetch(`${API_BASE_URL}/api/company/drives`, {
       headers: {
         Authorization: token
       }
@@ -47,7 +48,7 @@ async function loadData() {
     }
 
     const applicantsRes = await fetch(
-      "http://127.0.0.1:5000/api/company/applicants",
+      `${API_BASE_URL}/api/company/applicants`,
       {
         headers: {
           Authorization: token
@@ -75,7 +76,7 @@ function viewApplicantDetails(app) {
 
 async function changeApplicantStatus(appId, newStatus) {
   try {
-    const res = await fetch(`http://127.0.0.1:5000/api/company/applications/status/${appId}`, {
+    const res = await fetch(`${API_BASE_URL}/api/company/applications/status/${appId}`, {
       method: "PUT",
       headers: {
         "Authorization": token,
@@ -202,7 +203,7 @@ function badgeClass(status) {
           </div>
 
           <div v-else>
-            <iframe :src="`http://127.0.0.1:5000/api/company/resumes/${activeReviewApplicant.resumeUrl}`" width="100%"
+            <iframe :src="`${API_BASE_URL}/api/company/resumes/${activeReviewApplicant.resumeUrl}`" width="100%"
               height="700" style="border:1px solid #ddd;border-radius:8px;"></iframe>
           </div>
         </div>

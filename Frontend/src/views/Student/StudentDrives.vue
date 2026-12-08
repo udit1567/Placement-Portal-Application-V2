@@ -1,4 +1,5 @@
 <script setup>
+import { API_BASE_URL } from '../../config.js'
 import { ref, computed } from "vue"
 
 const props = defineProps({
@@ -46,7 +47,7 @@ function hasApplied(driveId) {
 async function submitApplication(driveId) {
   if (hasApplied(driveId)) return
   try {
-    const res = await fetch(`http://127.0.0.1:5000/api/student/apply/${driveId}`, {
+    const res = await fetch(`${API_BASE_URL}/api/student/apply/${driveId}`, {
       method: "POST",
       headers: { "Authorization": token }
     })

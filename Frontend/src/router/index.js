@@ -11,13 +11,13 @@ const router = createRouter({history: createWebHistory(),
     {
       path: '/login',
       name: 'Login',
-      component: () => import('../views/Loginview.vue')
+      component: () => import('../views/LoginView.vue')
     },
 
     {
       path: '/register',
       name: 'Register',
-      component: () => import('../views/Registerview.vue')
+      component: () => import('../views/RegisterView.vue')
     },
 
     {

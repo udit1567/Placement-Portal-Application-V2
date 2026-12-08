@@ -1,4 +1,5 @@
 <script setup>
+import { API_BASE_URL } from '../../config.js'
 import { ref, onBeforeUnmount } from "vue"
 
 defineProps({
@@ -25,7 +26,7 @@ async function exportApplications() {
 
   try {
     const res = await fetch(
-      "http://127.0.0.1:5000/api/student/export/applications",
+      `${API_BASE_URL}/api/student/export/applications`,
       {
         method: "GET",
         headers: {
@@ -73,7 +74,7 @@ function startPolling(taskId) {
     try {
 
       const res = await fetch(
-        `http://127.0.0.1:5000/api/student/applications/reports/status/${taskId}`,
+        `${API_BASE_URL}/api/student/applications/reports/status/${taskId}`,
         {
           method: "GET",
           headers: {

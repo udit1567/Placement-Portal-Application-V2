@@ -1,4 +1,5 @@
 <script setup>
+import { API_BASE_URL } from '../../config.js'
 import { ref, computed, onMounted } from "vue"
 import { activeTab } from "@/services/uiState"
 
@@ -25,7 +26,7 @@ const upcomingDrivesCount = computed(() => {
 async function loadData() {
   try {
     const profileRes = await fetch(
-      "http://127.0.0.1:5000/api/student/profile",
+      `${API_BASE_URL}/api/student/profile`,
       {
         headers: {
           Authorization: token
@@ -39,7 +40,7 @@ async function loadData() {
     }
 
     const appsRes = await fetch(
-      "http://127.0.0.1:5000/api/student/applications",
+      `${API_BASE_URL}/api/student/applications`,
       {
         headers: {
           Authorization: token
@@ -52,7 +53,7 @@ async function loadData() {
       myApplications.value = data.applications || []
     }
     const res = await fetch(
-      "http://127.0.0.1:5000/api/student/companies",
+      `${API_BASE_URL}/api/student/companies`,
       {
         headers: {
           Authorization: token
@@ -65,7 +66,7 @@ async function loadData() {
       approvedCompanies.value = data.total_companies
       console.log(approvedCompanies.value)
     }
-    const drivesRes = await fetch("http://127.0.0.1:5000/api/student/drives", {
+    const drivesRes = await fetch(`${API_BASE_URL}/api/student/drives`, {
       headers: { Authorization: token }
     })
 

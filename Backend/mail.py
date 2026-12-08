@@ -4,8 +4,15 @@ from email.mime.base import MIMEBase
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 
-SMTP_HOST = 'localhost'
-SMTP_HOST_PORT = 1025
+import os
+
+# Defaults target a local MailHog instance; override via env vars in production
+# (e.g. Gmail SMTP: smtp.gmail.com / 587 / SMTP_USE_TLS=true + app password).
+SMTP_HOST = os.environ.get('SMTP_HOST', 'localhost')
+SMTP_HOST_PORT = int(os.environ.get('SMTP_PORT', 1025))
+SMTP_USERNAME = os.environ.get('SMTP_USERNAME')
+SMTP_PASSWORD = os.environ.get('SMTP_PASSWORD')
+SMTP_USE_TLS = os.environ.get('SMTP_USE_TLS', 'false').lower() == 'true'
 
 
 def send_email(from_email, to_email, subject, body, html=False, attachment_path=None):
@@ -35,4 +42,8 @@ def send_email(from_email, to_email, subject, body, html=False, attachment_path=
         msg.attach(part)
 
     with smtplib.SMTP(SMTP_HOST, SMTP_HOST_PORT) as server:
+        if SMTP_USE_TLS:
+            server.starttls()
+        if SMTP_USERNAME and SMTP_PASSWORD:
+            server.login(SMTP_USERNAME, SMTP_PASSWORD)
         server.send_message(msg)

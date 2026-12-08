@@ -1,4 +1,5 @@
 <script setup>
+import { API_BASE_URL } from '../../config.js'
 import { ref } from "vue"
 
 const props = defineProps({
@@ -58,7 +59,7 @@ function openEditModal(drive) {
 
 async function submitDrive() {
   try {
-    const res = await fetch("http://127.0.0.1:5000/api/company/drives", {
+    const res = await fetch(`${API_BASE_URL}/api/company/drives`, {
       method: "POST",
       headers: {
         Authorization: token,
@@ -107,7 +108,7 @@ async function updateDrive() {
   const branchesArray = editForm.value.eligible_branches.split(",").map(b => b.trim()).filter(Boolean)
 
   try {
-    const res = await fetch(`http://127.0.0.1:5000/api/company/drives/${editingDrive.value.id}`, {
+    const res = await fetch(`${API_BASE_URL}/api/company/drives/${editingDrive.value.id}`, {
       method: "PUT",
       headers: {
         Authorization: token,
@@ -136,7 +137,7 @@ async function updateDrive() {
 
 async function changeDriveStatus(driveId, newStatus) {
   try {
-    const res = await fetch(`http://127.0.0.1:5000/api/company/drives/status/${driveId}`, {
+    const res = await fetch(`${API_BASE_URL}/api/company/drives/status/${driveId}`, {
       method: "PUT",
       headers: {
         "Authorization": token,

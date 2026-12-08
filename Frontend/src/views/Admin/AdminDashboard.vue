@@ -1,4 +1,5 @@
 <script setup>
+import { API_BASE_URL } from '../../config.js'
 import { ref, onMounted } from "vue"
 import { activeTab } from "@/services/uiState"
 
@@ -51,7 +52,7 @@ function viewDriveDetails(drive) {
 async function loadData() {
   try {
     const statsRes = await fetch(
-      "http://127.0.0.1:5000/api/admin/stats",
+      `${API_BASE_URL}/api/admin/stats`,
       {
         headers: {
           Authorization: token
@@ -65,7 +66,7 @@ async function loadData() {
     }
 
     const pendingCompaniesRes = await fetch(
-      "http://127.0.0.1:5000/api/admin/companies/pending",
+      `${API_BASE_URL}/api/admin/companies/pending`,
       {
         headers: {
           Authorization: token
@@ -79,7 +80,7 @@ async function loadData() {
     }
 
     const pendingDriveRes = await fetch(
-      "http://127.0.0.1:5000/api/admin/drives/pending",
+      `${API_BASE_URL}/api/admin/drives/pending`,
       {
         headers: {
           Authorization: token
@@ -93,7 +94,7 @@ async function loadData() {
     }
 
     const studentsRes = await fetch(
-      "http://127.0.0.1:5000/api/admin/students",
+      `${API_BASE_URL}/api/admin/students`,
       {
         headers: {
           Authorization: token
@@ -107,7 +108,7 @@ async function loadData() {
     }
 
     const companiesRes = await fetch(
-      "http://127.0.0.1:5000/api/admin/companies",
+      `${API_BASE_URL}/api/admin/companies`,
       {
         headers: {
           Authorization: token
@@ -121,7 +122,7 @@ async function loadData() {
     }
 
     const drivesRes = await fetch(
-      "http://127.0.0.1:5000/api/admin/drives",
+      `${API_BASE_URL}/api/admin/drives`,
       {
         headers: {
           Authorization: token
@@ -135,7 +136,7 @@ async function loadData() {
     }
 
     const appsRes = await fetch(
-      "http://127.0.0.1:5000/api/admin/applications",
+      `${API_BASE_URL}/api/admin/applications`,
       {
         headers: {
           Authorization: token
@@ -149,7 +150,7 @@ async function loadData() {
     }
 
     const reportsRes = await fetch(
-      "http://127.0.0.1:5000/api/admin/reports",
+      `${API_BASE_URL}/api/admin/reports`,
       {
         headers: {
           Authorization: token
@@ -173,7 +174,7 @@ onMounted(async () => {
 async function updateDriveStatus(id, status) {
   try {
     const res = await fetch(
-      `http://127.0.0.1:5000/api/admin/drives/status/${id}`,
+      `${API_BASE_URL}/api/admin/drives/status/${id}`,
       {
         method: "PUT",
         headers: {
@@ -201,7 +202,7 @@ async function updateDriveStatus(id, status) {
 async function updateStudentStatus(id, status) {
   try {
     const res = await fetch(
-      `http://127.0.0.1:5000/api/admin/students/status/${id}`,
+      `${API_BASE_URL}/api/admin/students/status/${id}`,
       {
         method: "PUT",
         headers: {
@@ -228,7 +229,7 @@ async function updateStudentStatus(id, status) {
 async function updateCompanyStatus(id, status) {
   try {
     const res = await fetch(
-      `http://127.0.0.1:5000/api/admin/companies/status/${id}`,
+      `${API_BASE_URL}/api/admin/companies/status/${id}`,
       {
         method: "PUT",
         headers: {
@@ -316,7 +317,7 @@ async function updateCompanyStatus(id, status) {
           </div>
 
           <div v-else>
-            <iframe :src="`http://127.0.0.1:5000/api/company/resumes/${activeReviewStudent.resumeUrl}`" width="100%"
+            <iframe :src="`${API_BASE_URL}/api/company/resumes/${activeReviewStudent.resumeUrl}`" width="100%"
               height="700" style="border:1px solid #ddd;border-radius:8px;"></iframe>
           </div>
         </div>

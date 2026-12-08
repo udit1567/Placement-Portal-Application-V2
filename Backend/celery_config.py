@@ -1,9 +1,10 @@
 from celery import Celery,Task
+from controllers.config import REDIS_URL
 
 celery_app = Celery(
     "task",
-    broker="redis://localhost:6379/0",
-    backend="redis://localhost:6379/0",
+    broker=f"{REDIS_URL}/0",
+    backend=f"{REDIS_URL}/0",
     include=["task"]
 )
 

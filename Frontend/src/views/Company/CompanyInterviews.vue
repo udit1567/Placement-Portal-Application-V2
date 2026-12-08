@@ -1,4 +1,5 @@
 <script setup>
+import { API_BASE_URL } from '../../config.js'
 import { ref, computed } from "vue"
 
 const props = defineProps({
@@ -40,7 +41,7 @@ async function saveInterview() {
   const formattedDateTime = `${scheduleForm.value.date} ${scheduleForm.value.time}:00`
 
   try {
-    const res = await fetch(`http://127.0.0.1:5000/api/company/interviews/${selectedApplicant.value.id}`, {
+    const res = await fetch(`${API_BASE_URL}/api/company/interviews/${selectedApplicant.value.id}`, {
       method: "POST",
       headers: {
         Authorization: token,

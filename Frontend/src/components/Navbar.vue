@@ -22,6 +22,7 @@
 </template>
 
 <script setup>
+import { API_BASE_URL } from '../config.js'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { computed } from 'vue'
 import { isSidebarCollapsed } from '@/services/uiState'
@@ -44,7 +45,7 @@ function toggleSidebar() {
 
 async function logout() {
   const token = localStorage.getItem("token")
-  const response = await fetch('http://127.0.0.1:5000/api/logout', {
+  const response = await fetch(`${API_BASE_URL}/api/logout`, {
     method: 'POST',
     headers: {
       Authorization: `${token}`
